@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livry: The Yard Management App</title>
+<meta name="description" content="Livry runs your livery yard from one app. Owner requests, a shared yard noticeboard, horse profiles, stock, staff rota and monthly invoices. Free for up to 3 horses. Made in Ayrshire by AyrERP Ltd.">
+<meta property="og:title" content="Livry: The Yard Management App">
+<meta property="og:description" content="Run your livery yard from one app. Free for up to 3 horses.">
+<meta property="og:image" content="https://livry.co.uk/img/today.jpg">
+<meta property="og:url" content="https://livry.co.uk/">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1f33;--navy2:#123a52;--teal:#14a398;--teal2:#e3f4f1;--ink:#14212e;--sub:#5b6b7b;--line:#e3e8ee;--bg:#f6f8fa}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.55;font-size:17px}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.15;margin:0 0 .5em}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:5;background:rgba(11,31,51,.97);color:#fff}
+header .wrap{display:flex;align-items:center;gap:14px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:'Space Grotesk';font-weight:700;font-size:21px}
+.brand img{width:34px;height:34px;border-radius:8px}
+header nav{margin-left:auto;display:flex;gap:18px;align-items:center;font-size:15px}
+header nav a{text-decoration:none;opacity:.85}header nav a:hover{opacity:1}
+.btn{display:inline-block;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;font-size:16px;border:2px solid transparent}
+.btn.teal{background:var(--teal);color:#fff}.btn.teal:hover{background:#108a80}
+.btn.line{border-color:rgba(255,255,255,.5);color:#fff}.btn.dark{background:var(--navy);color:#fff}
+.btn.small{padding:8px 14px;font-size:14px}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:70px 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}
+.hero h1{font-size:54px}.hero h1 span{color:var(--teal)}
+.hero p.lead{font-size:20px;color:#c9d6e2;max-width:520px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.hero .small{font-size:14px;color:#9fb2c4}
+.shot{border-radius:12px;box-shadow:0 30px 60px rgba(0,0,0,.35);width:100%;display:block;border:1px solid rgba(255,255,255,.12)}
+.hero .pics{position:relative;margin-bottom:-40px}
+.hero .phone{position:absolute;right:-10px;bottom:-30px;width:30%;border-radius:22px;border:6px solid #0e1720;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+section{padding:80px 0}
+section.alt{background:var(--bg)}
+.kicker{color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin-bottom:10px}
+h2{font-size:38px}
+.intro{max-width:700px;color:var(--sub);font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
+.card h3{font-size:19px;margin-bottom:6px}.card p{margin:0;color:var(--sub);font-size:15.5px}
+.ic{width:44px;height:44px;border-radius:10px;background:var(--teal);display:grid;place-items:center;margin-bottom:14px}
+.ic svg{width:24px;height:24px;fill:#fff}
+.split{display:grid;grid-template-columns:1fr 1.2fr;gap:44px;align-items:center;margin-top:30px}
+.split.rev{grid-template-columns:1.2fr 1fr}
+.split ul{padding-left:20px;color:var(--sub)}.split li{margin:6px 0}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.price{border:1px solid var(--line);border-radius:14px;padding:26px;background:#fff;display:flex;flex-direction:column}
+.price.hl{border:2px solid var(--teal);box-shadow:0 10px 30px rgba(20,163,152,.12)}
+.price .amt{font-family:'Space Grotesk';font-size:40px;font-weight:700;margin:6px 0}.price .amt small{font-size:16px;color:var(--sub);font-weight:500}
+.price ul{padding-left:18px;color:var(--sub);font-size:15.5px;flex:1}
+.offer{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:40px;display:grid;grid-template-columns:1.4fr 1fr;gap:30px;align-items:center}
+.offer p{color:#c9d6e2}
+.places{font-family:'Space Grotesk';font-size:64px;font-weight:700;color:var(--teal);line-height:1}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.steps div{background:rgba(255,255,255,.08);border-radius:20px;padding:6px 14px;font-size:14px}
+.note{color:var(--sub);font-size:15px}
+.integr{display:flex;gap:30px;align-items:center;flex-wrap:wrap;margin-top:24px}
+.integr div{border:1px solid var(--line);border-radius:10px;padding:14px 22px;font-weight:700;font-family:'Space Grotesk';font-size:20px;background:#fff}
+footer{background:var(--navy);color:#9fb2c4;padding:44px 0;font-size:15px}
+footer .wrap{display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:#fff}
+@media (max-width:900px){
+  .hero .wrap,.split,.split.rev,.offer{grid-template-columns:1fr}
+  .grid,.prices{grid-template-columns:1fr}
+  .hero h1{font-size:40px}h2{font-size:30px}
+  header nav a.hide{display:none}
+  .split.rev .txt{order:-1}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#"><img src="img/mark.png" alt="">Livry</a>
+  <nav><a class="hide" href="#features">Features</a><a class="hide" href="#pricing">Pricing</a><a class="hide" href="#founding">Founding offer</a><a href="app/">Sign in</a><a class="btn teal small" href="app/?demo">Try it free</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <h1>Livry<br><span>The Yard Management App</span></h1>
+    <p class="lead">Run your whole livery yard from one app. Requests, updates, horse care, stock, staff and invoices, without the whiteboard, the WhatsApp groups or the notepad that gets lost.</p>
+    <div class="ctas"><a class="btn teal" href="app/?demo">Look round an example yard</a><a class="btn line" href="app/">Start your yard</a></div>
+    <p class="small">No sign up needed to look round. Free for up to 3 horses.</p>
+  </div>
+  <div class="pics"><img class="shot" src="img/today.jpg" alt="The Livry daily board for a livery yard, with requests waiting, open issues and today's jobs"><img class="phone" src="img/phone.jpg" alt="Livry on a phone"></div>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <div class="kicker">What Livry does</div>
+  <h2>Everything your yard needs, in one place</h2>
+  <p class="intro">Built with yard owners in Ayrshire for the way UK livery yards really run. It works on a phone at the yard and on a laptop in the office.</p>
+  <div class="grid">
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 3h6v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3Zm1 1v2h4V4Zm-1.6 9.2-1.4 1.4 3 3 6-6-1.4-1.4-4.6 4.6Z"/></svg></div><h3>Liveries request extra jobs</h3><p>Holiday cover, rug changes, turnout and bring-ins. Requests land with you straight away, and owners see when they're done.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 6h5v12H3Zm6.5 0h5v12h-5Zm6.5 0h5v12h-5Z"/></svg></div><h3>Hay, bedding and extras billed</h3><p>Every bale and extra goes straight onto the livery's account. There's no need to try and remember.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 9h4l8-4v14l-8-4H7v4H5v-4H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Zm14 1h3v4h-3Z"/></svg></div><h3>Updates and requests in one place</h3><p>A noticeboard for the whole yard. Make announcements easily, pin what matters and see who's read it. No more WhatsApp groups.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6.2 21.5h11.6v-1.6c0-3.4-1.5-5.6-3.2-7.4l2.6-1c.9-.4 1.6-1.2 1.6-2.2 0-.5-.2-1-.5-1.4L15 4.4c-.7-1-1.8-1.7-3-1.8L9.5 2.3l.7 2.1C7.6 5.6 5.9 8.4 5.9 11.6c0 2.4.9 3.8 2.1 5.1.6.7.5 1.7-.2 2.3l-1.6 1.2Z"/></svg></div><h3>Every horse's needs on file</h3><p>Feed, rugs, medication, turnout group and emergency contacts stored against each horse's profile, so everyone gives the best care.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6Zm8 1.5V8h4.5ZM9 12h8v1.5H9Zm0 3h8v1.5H9Zm0 3h5v1.5H9Z"/></svg></div><h3>Automatic monthly invoicing</h3><p>Packages, part months, extras, hay and bedding added up for each owner. Check, send and export to your accounts.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 5.5h18v6.5H3Zm0 7.5h8.5v6.5H3Zm9.5 0H21v6.5h-8.5Z"/></svg></div><h3>Stock and suppliers</h3><p>Know what's in the barn. Deliveries go in, sales and yard use come out, and you're warned before you run low.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 4h2v5.4l3.9 2.3-1 1.7-4.9-2.8Z"/></svg></div><h3>Staff rota and hours</h3><p>Plan the week, let staff clock in and out on their phone, and export hours for payroll. Pay rates stay private.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 20h18v1.5H3Zm1.5-9H8v8H4.5Zm5.75-7h3.5v15h-3.5ZM16 14h3.5v5H16Z"/></svg></div><h3>Profit per horse</h3><p>See what each horse earns the yard after hay, bedding, staff time and overheads. Spot the packages that lose money.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v17H4V4h3Zm-1 7v10h12V9Z"/></svg></div><h3>Farrier and vet visits</h3><p>A shared diary for farrier, vet, dentist and worming. Your farrier and vet can have their own free login to leave notes.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <div class="split">
+    <div class="txt"><div class="kicker">Know your numbers</div><h2>Which horses make you money?</h2>
+      <p class="note">Most yards guess. Livry shows what every horse earns the yard each month, less what it really costs.</p>
+      <ul><li>Hay and bedding at what you paid for them</li><li>Staff time shared by the work logged for each horse</li><li>Rent, insurance and running costs shared fairly</li><li>Spot packages priced too low before they cost you</li></ul></div>
+    <img class="shot" src="img/profit.jpg" alt="Profit per horse report showing income, costs and margin for each horse" loading="lazy">
+  </div>
+  <div class="split rev" style="margin-top:60px">
+    <img class="shot" src="img/rota.jpg" alt="Weekly staff rota with hours worked" loading="lazy">
+    <div class="txt"><div class="kicker">Staff</div><h2>A rota that does the sums</h2>
+      <ul><li>Plan shifts for the week, or repeat them for a month</li><li>Staff clock in and out on their phone</li><li>Hours and pay worked out, ready for payroll</li><li>Staff never see prices, costs or each other's pay</li></ul></div>
+  </div>
+  <div class="split" style="margin-top:60px">
+    <div class="txt"><div class="kicker">Stock</div><h2>Never run out of haylage</h2>
+      <ul><li>Log deliveries from your suppliers</li><li>Stock comes off as it's sold or used on the yard</li><li>Set a reorder level and see what's running low</li><li>Supplier bills straight to Xero or QuickBooks</li></ul></div>
+    <img class="shot" src="img/stock.jpg" alt="Stock levels for haylage, hay, shavings and straw with reorder alerts" loading="lazy">
+  </div>
+</div></section>
+
+<section id="accounts"><div class="wrap">
+  <div class="kicker">Your accounts</div>
+  <h2>Hands the figures to your accounts package</h2>
+  <p class="intro">Livry builds your invoices, supplier bills and staff hours, then hands them to the package you already use. Using something else? We can integrate Livry with other systems on request.</p>
+  <div class="integr"><div>Xero</div><div>QuickBooks</div><div>Spreadsheet (CSV)</div><div style="font-size:16px">Other systems on request</div></div>
+</div></section>
+
+<section id="pricing" class="alt"><div class="wrap">
+  <div class="kicker">Pricing</div>
+  <h2>Simple pricing for the whole yard</h2>
+  <p class="intro">One price for the yard, however many owners and staff you have. No contract, and you can export your data at any time.</p>
+  <div class="prices">
+    <div class="price"><h3>Small yard</h3><div class="amt">Free</div><ul><li>Up to 3 horses</li><li>Every feature included</li><li>Owners, staff, farrier and vet logins</li></ul><a class="btn dark" href="app/">Start free</a></div>
+    <div class="price hl"><h3>Livery yard</h3><div class="amt">£14.99<small> a month</small></div><ul><li>Unlimited horses and people</li><li>Stock, rota and profit per horse</li><li>Invoices and exports to your accounts</li><li>Set up with you in person in Ayrshire</li></ul><a class="btn teal" href="app/">Start your yard</a></div>
+    <div class="price"><h3>Your own branding</h3><div class="amt">+£10<small> a month</small></div><ul><li>Your logo and colours</li><li>Your own web address, like app.yourlivery.co.uk</li><li>Owners see your yard, not ours</li></ul><a class="btn dark" href="mailto:hello@ayrerp.co.uk?subject=Livry%20branding">Ask about branding</a></div>
+  </div>
+</div></section>
+
+<section id="founding"><div class="wrap">
+  <div class="offer">
+    <div>
+      <div class="kicker">Founding yard offer</div>
+      <h2>50% off for life for our first 3 yards</h2>
+      <p>The first 3 yards to sign up get a 3 month free trial. When the trial ends, send us your honest feedback and 50% off is yours for as long as you're with us.</p>
+      <div class="steps"><div>1. Claim a place</div><div>2. 3 month free trial</div><div>3. Send your feedback</div><div>4. 50% off for life</div></div>
+      <a class="btn teal" href="app/">Claim a founding place</a>
+    </div>
+    <div style="text-align:center"><div class="places" id="places">3</div><div>of 3 places left</div></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div><b style="color:#fff">Livry: The Yard Management App</b><br>Made in Kilmarnock, Ayrshire, by AyrERP Ltd.</div>
+  <div>Questions? <a href="mailto:hello@ayrerp.co.uk">hello@ayrerp.co.uk</a><br><a href="https://www.facebook.com/liveryyardmanager">Facebook</a> · <a href="privacy.html">Privacy</a> · <a href="https://ayrerp.co.uk">AyrERP</a></div>
+</div></footer>
+<script>
+// Live count of founding places left. The key below is Supabase's public key, safe to show in a web page.
+fetch('https://suprcmvvvjtnqnmcfdvz.supabase.co/rest/v1/rpc/founding_places_left', { method: 'POST', headers: { apikey: 'sb_publishable_YUIXmttBwbqy0KLsFAPl4w_-jlbS8GF', 'Content-Type': 'application/json' }, body: '{}' })
+  .then(r => r.ok ? r.json() : null).then(n => { if (typeof n === 'number') document.getElementById('places').textContent = n; }).catch(() => {});
+</script>
+</body>
+</html>
