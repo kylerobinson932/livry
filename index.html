@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Livry: The Yard Management App</title>
-<meta name="description" content="Livry runs your livery yard from one app. Owner requests, a shared yard noticeboard, horse profiles, stock, staff rota and monthly invoices. Free for up to 3 horses. Made in Ayrshire by AyrERP Ltd.">
+<meta name="description" content="Livry runs your livery yard from one app. Owner requests, a shared yard noticeboard, horse profiles, stock, staff rota and monthly invoices. Free for up to 3 horses, Pro for bigger yards. Made in Ayrshire by AyrERP Ltd.">
 <meta property="og:title" content="Livry: The Yard Management App">
 <meta property="og:description" content="Run your livery yard from one app. Free for up to 3 horses.">
 <meta property="og:image" content="https://livry.co.uk/img/today.jpg">
@@ -52,6 +52,12 @@ h2{font-size:38px}
 .split{display:grid;grid-template-columns:1fr 1.2fr;gap:44px;align-items:center;margin-top:30px}
 .split.rev{grid-template-columns:1.2fr 1fr}
 .split ul{padding-left:20px;color:var(--sub)}.split li{margin:6px 0}
+.plans{display:grid;grid-template-columns:2.2fr 1fr;gap:18px;margin-top:34px;align-items:start}
+.cmp{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px}
+.cmp th,.cmp td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:center}.cmp tbody th{text-align:left;font-weight:500;color:var(--ink)}
+.cmp thead th{padding:18px 14px;vertical-align:bottom}.cmp .pn{display:block;font-family:'Space Grotesk';font-size:20px;font-weight:700}.cmp .pa{display:block;color:var(--sub);font-weight:500}.cmp .pa small{font-size:13px}
+.cmp .hl{background:var(--teal2)}.cmp thead .hl .pa{color:var(--ink)}.cmp .y{color:var(--teal);font-weight:700}.cmp .no{color:#b5c0cb}.cmp tfoot td,.cmp tfoot th{border-bottom:0;padding:16px 10px}
+@media(max-width:820px){.plans{grid-template-columns:1fr}.cmp{font-size:14px}.cmp th,.cmp td{padding:9px 8px}}
 .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
 .price{border:1px solid var(--line);border-radius:14px;padding:26px;background:#fff;display:flex;flex-direction:column}
 .price.hl{border:2px solid var(--teal);box-shadow:0 10px 30px rgba(20,163,152,.12)}
@@ -138,12 +144,14 @@ footer a{color:#fff}
 <section id="pricing" class="alt"><div class="wrap">
   <div class="kicker">Pricing</div>
   <h2>Simple pricing for the whole yard</h2>
-  <p class="intro">One price for the yard, however many owners and staff you have. No contract, and you can export your data at any time.</p>
-  <div class="prices">
-    <div class="price"><h3>Small yard</h3><div class="amt">Free</div><ul><li>Up to 3 horses</li><li>Every feature included</li><li>Owners, staff, farrier and vet logins</li></ul><a class="btn dark" href="app/">Start free</a></div>
-    <div class="price hl"><h3>Livery yard</h3><div class="amt">£14.99<small> a month</small></div><ul><li>Unlimited horses and people</li><li>Stock, rota and profit per horse</li><li>Invoices and exports to your accounts</li><li>Set up with you in person in Ayrshire</li></ul><a class="btn teal" href="app/">Start your yard</a></div>
-    <div class="price"><h3>Your own branding</h3><div class="amt">+£10<small> a month</small></div><ul><li>Your logo and colours</li><li>Your own web address, like app.yourlivery.co.uk</li><li>Owners see your yard, not ours</li></ul><a class="btn dark" href="mailto:hello@ayrerp.co.uk?subject=Livry%20branding">Ask about branding</a></div>
+  <p class="intro">Free for small yards. One Pro price for bigger yards, however many owners and staff you have. No contract, and you can export your data at any time.</p>
+  <div class="plans">
+    <table class="cmp"><thead><tr><th></th><th><span class="pn">Free</span><span class="pa">&pound;0</span></th><th class="hl"><span class="pn">Pro</span><span class="pa">&pound;14.99<small> a month</small></span></th></tr></thead>
+    <tbody><tr><th>Owner requests, rug changes, turn out and bring in</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Yard noticeboard for announcements and updates</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Horse and livery profiles: feed, rugs, medication</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Farrier, vet and worming diary</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Free logins for owners, vets and farriers</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Monthly invoices with hay, bedding and extras</th><td>One at a time</td><td class="hl">All in one tap</td></tr><tr><th>Horses</th><td>Up to 3</td><td class="hl">Unlimited</td></tr><tr><th>Manager logins</th><td>1</td><td class="hl">Unlimited</td></tr><tr><th>Staff logins, rota, clock in and out, and pay</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Stock and suppliers, with low stock alerts</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Profit per horse</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Exports to Xero, QuickBooks and spreadsheets</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Card payments from owners</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>History on screen</th><td>Last 12 months</td><td class="hl">Everything</td></tr><tr><th>Set up with you in person in Ayrshire</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr></tbody>
+    <tfoot><tr><th></th><td><a class="btn dark" href="app/">Start free</a></td><td class="hl"><a class="btn teal" href="mailto:hello@ayrerp.co.uk?subject=Livry%20Pro">Go Pro</a></td></tr></tfoot></table>
+    <div class="price addon"><h3>Your own branding</h3><div class="amt">+&pound;10<small> a month</small></div><ul><li>Your logo and colours</li><li>Your own web address, like app.yourlivery.co.uk</li><li>Owners see your yard, not ours</li></ul><a class="btn dark" href="mailto:hello@ayrerp.co.uk?subject=Livry%20branding">Ask about branding</a></div>
   </div>
+  <p class="small" style="margin-top:14px">Nothing is lost if you go back to free. Everything you've added stays, and comes back when you upgrade.</p>
 </div></section>
 
 <section id="founding"><div class="wrap">
