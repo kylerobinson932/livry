@@ -27,14 +27,21 @@
 <p>Payments are handled by Stripe. When a yard pays for Livry Pro, Stripe processes the payment and keeps the card details. We only see the plan, the amount and whether it was paid.</p>
 <p>When a livery pays a yard invoice by card, the payment goes through the yard's own Stripe account straight to the yard. Stripe handles the card details and we only record that the invoice was paid. Stripe's own privacy notice applies to the information it collects.</p>
 
+<h2>Payments and Direct Debit</h2>
+<p>A yard can record payments from its liveries, such as standing orders, bank transfers and cash, so each livery has an account showing what they owe. Only the yard's managers and the livery can see it.</p>
+<p>If a yard offers Direct Debit, a livery sets it up on Stripe's own page through the yard's Stripe account. Stripe keeps the bank details and sends the Direct Debit notices. We only keep Stripe's reference for the mandate and whether each collection went through.</p>
+
+<h2>Emails from your yard</h2>
+<p>When a yard manager emails an invoice, statement or reminder from Livry, we send it through Resend using the livery's email address held by the yard. Replies go to the yard's own email address.</p>
+
 <h2>Notifications</h2>
 <p>If you allow notifications in the phone app, we send things like new requests, invoices and urgent problems through Google Firebase Cloud Messaging, which passes them to Apple for iPhones. Only the notification title and a short line of text are sent. You can turn notifications off at any time in your phone's settings.</p>
 
 <h2>Who we use</h2>
 <ul>
 <li>Supabase, our database and sign-in provider, stores the data in its London region</li>
-<li>Resend sends sign-in and account emails, from its Ireland region</li>
-<li>Stripe handles card payments</li>
+<li>Resend sends sign-in and account emails, and emails a yard sends to its liveries, from its Ireland region</li>
+<li>Stripe handles card payments and Direct Debits</li>
 <li>Google Firebase and Apple deliver phone notifications</li>
 <li>GitHub hosts the website and keeps standard web server logs</li>
 <li>Google Fonts supplies the fonts on our website, so your browser connects to Google to load them</li>
