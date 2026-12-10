@@ -44,7 +44,7 @@ td.y{color:#108a80;font-weight:600}td.n{color:#9aa5ae}.tw{overflow-x:auto;border
 <p class="note">Livry is free for any number of horses. The savings here come from Pro, which is £19.99 + VAT a month for any number of horses, and founding yards pay £9.99 + VAT for life. These are estimates from the numbers you put in, not a promise.</p>
 <p><a class="btn" href="/app/?demo">Look round an example yard</a> <a class="btn dark" href="/app/?start">Start free</a></p></div>
 </div></section>
-<footer><div class="wrap"><a href="/">Livry</a><a href="/why.html">Why Livry</a><a href="/savings.html">Savings calculator</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><span>Made by AyrERP Ltd in Ayrshire</span></div></footer>
+<footer><div class="wrap"><a href="/">Livry</a><a href="/why.html">Why Livry</a><a href="/savings.html">Savings calculator</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="#" data-cookies>Cookie settings</a><span>Made by AyrERP Ltd in Ayrshire</span></div></footer>
 
 <script>
 const $ = id => document.getElementById(id), num = id => Math.max(0, Number($(id).value) || 0), gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
@@ -58,4 +58,5 @@ function calc() {
 }
 for (const i of document.querySelectorAll('input')) i.addEventListener('input', calc); calc();
 </script>
+<script src="/consent.js"></script>
 </body></html>
