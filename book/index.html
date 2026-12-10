@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, noai, noimageai">
+<title>Book the arena · Livry</title>
+<style>
+:root{--ink:#14212e;--sub:#5b6773;--line:#dde3e8;--teal:#108a80;--bg:#f6f8f9;--red:#c0392b}
+*{box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:24px 18px 60px}h1{font-size:24px;margin:6px 0 2px}.sub{color:var(--sub);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.days{display:flex;gap:8px;align-items:center;margin-bottom:12px}.days input{flex:1}
+.in{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+label{display:block;margin:10px 0 4px;font-size:14px;font-weight:600}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.slot{font:inherit;padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.slot[disabled]{background:#eef1f3;color:#9aa5ae;cursor:default;text-decoration:line-through}.slot.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn{font:inherit;font-weight:600;padding:11px 16px;border:0;border-radius:10px;background:var(--teal);color:#fff;cursor:pointer}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}.note{color:var(--sub);font-size:14px}.err{color:var(--red)}.logo{max-height:56px;max-width:180px}
+footer{text-align:center;color:var(--sub);font-size:13px;margin-top:24px}footer a{color:var(--teal)}
+</style></head>
+<body><main id="app"><p class="note">Loading…</p></main>
+<footer>Bookings by <a href="https://livry.co.uk">Livry</a>, the yard management app · <a href="https://livry.co.uk/privacy.html">Privacy</a></footer>
+<script>
+const SB = 'https://suprcmvvvjtnqnmcfdvz.supabase.co', KEY = 'sb_publishable_YUIXmttBwbqy0KLsFAPl4w_-jlbS8GF';
+const q = new URLSearchParams(location.search), slug = (q.get('a') || '').toLowerCase();
+const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0'), mins = t => +t.slice(0, 2) * 60 + +t.slice(3, 5), hm = n => `${pad(Math.floor(n / 60))}:${pad(n % 60)}`;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const addDays = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const money = p => `£${(p / 100).toFixed(2)}`;
+let day = today(), info = null, pick = null;
+async function load() {
+  const r = await fetch(`${SB}/rest/v1/rpc/public_arena`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, day }) });
+  info = r.ok ? await r.json() : null; pick = null; draw();
+}
+function draw() {
+  const app = $('app');
+  if (q.get('paid') && q.get('paid') !== 'cancelled') { app.innerHTML = `<h1>You're booked</h1><div class="card"><p>Thanks, your payment went through and the yard has your booking. A confirmation email is on its way.</p><a class="btn" href="?a=${esc(slug)}">Book another time</a></div>`; return; }
+  if (!info) { app.innerHTML = '<h1>Booking page not found</h1><p class="sub">This arena isn\'t taking bookings online. Contact the yard directly.</p>'; return; }
+  const a = info.arena, taken = info.taken || [], now = new Date(), nowHM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const slots = []; for (let m = mins(a.opens); m + a.slot_mins <= mins(a.closes); m += a.slot_mins) { const s = hm(m), e = hm(m + a.slot_mins); slots.push({ s, busy: taken.some(t => t.start < e && s < t.end) || (day === today() && s <= nowHM) }); }
+  const lengths = []; for (let n = a.slot_mins; n <= a.max_mins; n += a.slot_mins) lengths.push(n);
+  const fits = n => pick && mins(pick) + n <= mins(a.closes) && !taken.some(t => t.start < hm(mins(pick) + n) && pick < t.end);
+  app.innerHTML = `${a.logo ? `<img class="logo" src="${SB}/storage/v1/object/public/yard-logos/${esc(a.logo)}" alt="">` : ''}<h1>Book ${esc(a.name)}</h1><p class="sub">${esc(a.yard)} · ${a.price_pence ? `${money(a.price_pence)} for ${a.slot_mins} minutes` : 'Free to book'} · open ${esc(a.opens)} to ${esc(a.closes)}</p>
+    ${q.get('paid') === 'cancelled' ? '<div class="card err">No payment was taken and the time wasn\'t booked. Pick a time to try again.</div>' : ''}
+    <div class="card"><div class="days"><button class="btn ghost" id="prev" ${day <= today() ? 'disabled' : ''} aria-label="Previous day">‹</button><input class="in" type="date" id="day" value="${day}" min="${today()}" max="${addDays(today(), 60)}" aria-label="Day"><button class="btn ghost" id="next" ${day >= addDays(today(), 60) ? 'disabled' : ''} aria-label="Next day">›</button></div>
+      <div class="slots">${slots.map(x => `<button class="slot ${pick === x.s ? 'on' : ''}" data-s="${x.s}" ${x.busy ? 'disabled' : ''}>${x.s}</button>`).join('') || '<p class="note">No times this day.</p>'}</div></div>
+    ${pick ? `<form class="card" id="f"><p><b>${new Date(day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</b> from <b>${pick}</b></p>
+      <label for="len">How long</label><select class="in" id="len">${lengths.filter(fits).map(n => `<option value="${n}">${n} minutes, to ${hm(mins(pick) + n)}${a.price_pence ? `, ${money(a.price_pence * n / a.slot_mins)}` : ''}</option>`).join('')}</select>
+      <label for="name">Your name</label><input class="in" id="name" autocomplete="name" required maxlength="80">
+      <label for="email">Email</label><input class="in" id="email" type="email" autocomplete="email" required maxlength="120">
+      <label for="phone">Phone</label><input class="in" id="phone" type="tel" autocomplete="tel" maxlength="30">
+      <label for="notes">Anything the yard should know</label><input class="in" id="notes" maxlength="200" placeholder="Jumping, a lesson, bringing a young horse">
+      <p class="note">${a.price_pence ? 'You\'ll pay by card on the next page, straight to the yard.' : ''} Your details go to the yard only, so they know who is booked in.</p>
+      ${a.rules ? `<p class="note"><b>Arena rules:</b> ${esc(a.rules)}</p>` : ''}<p class="err" id="msg"></p><button class="btn" id="go">${a.price_pence ? 'Book and pay' : 'Book it'}</button></form>` : '<p class="note">Pick a free time to book.</p>'}`;
+  $('day').onchange = e => { day = e.target.value || today(); load(); };
+  $('prev').onclick = () => { day = addDays(day, -1); load(); }; $('next').onclick = () => { day = addDays(day, 1); load(); };
+  for (const b of document.querySelectorAll('.slot:not([disabled])')) b.onclick = () => { pick = b.dataset.s; draw(); $('f')?.scrollIntoView({ behavior: 'smooth' }); };
+  if ($('f')) $('f').onsubmit = async e => {
+    e.preventDefault(); const go = $('go'); go.disabled = true; $('msg').textContent = '';
+    try {
+      const r = await fetch(`${SB}/functions/v1/book-arena`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, on_date: day, start_time: pick, mins: +$('len').value, name: $('name').value, email: $('email').value, phone: $('phone').value, notes: $('notes').value }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'That didn\'t work. Try again.');
+      if (d.url) { location.href = d.url; return; }
+      $('app').innerHTML = `<h1>You're booked</h1><div class="card"><p>${esc(info.arena.name)} at ${esc(info.arena.yard)}, ${new Date(day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} from ${pick}.</p><p>${d.pay_at_yard ? `It's ${money(d.price_pence)}. Pay the yard when you arrive.` : ''} A confirmation email is on its way.</p><a class="btn" href="?a=${esc(slug)}">Book another time</a></div>`;
+    } catch (err) { $('msg').textContent = err.message; go.disabled = false; if (/booked that time/.test(err.message)) load(); }
+  };
+}
+if (!/^[a-z0-9-]{4,40}$/.test(slug)) { info = null; draw(); } else load().catch(() => { $('app').innerHTML = '<p class="err">The booking page couldn\'t load. Check your connection and try again.</p>'; });
+</script>
+</body></html>
