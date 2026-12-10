@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, noai, noimageai">
+<title>Book a riding lesson · Livry</title>
+<style>
+:root{--ink:#14212e;--sub:#5b6773;--line:#dde3e8;--teal:#108a80;--bg:#f6f8f9;--red:#c0392b}
+*{box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:24px 18px 60px}h1{font-size:24px;margin:6px 0 2px}h2{font-size:17px;margin:18px 0 8px}.sub{color:var(--sub);margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.in{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+label{display:block;margin:10px 0 4px;font-size:14px;font-weight:600}label.tick{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{font:inherit;font-weight:600;padding:11px 16px;border:0;border-radius:10px;background:var(--teal);color:#fff;cursor:pointer}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.small{padding:7px 12px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:default}.note{color:var(--sub);font-size:14px}.err{color:var(--red)}.logo{max-height:56px;max-width:180px}
+.lesson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.lesson:first-of-type{border-top:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chip{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;cursor:pointer}.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.waiver{white-space:pre-wrap;max-height:260px;overflow:auto;background:var(--bg);border-radius:10px;padding:12px;font-size:14px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;color:var(--sub)}.linkish{background:none;border:0;color:var(--teal);font:inherit;font-weight:600;cursor:pointer;padding:0}
+footer{text-align:center;color:var(--sub);font-size:13px;margin-top:24px}footer a{color:var(--teal)}
+</style></head>
+<body><main id="app"><p class="note">Loading…</p></main>
+<footer>Bookings by <a href="https://livry.co.uk">Livry</a>, the yard management app · <a href="https://livry.co.uk/privacy.html">Privacy</a></footer>
+<script>
+const SB = 'https://suprcmvvvjtnqnmcfdvz.supabase.co', KEY = 'sb_publishable_YUIXmttBwbqy0KLsFAPl4w_-jlbS8GF';
+const q = new URLSearchParams(location.search), slug = (q.get('s') || '').toLowerCase(), STORE = 'livry-school-' + slug;
+const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0'), today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const money = p => `£${(p / 100).toFixed(2)}`, longDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const LEVELS = { beginner: 'Beginner', novice: 'Novice', intermediate: 'Intermediate', advanced: 'Advanced' };
+let info = null, auth = null, me = null, view = 'list', pick = null, riderId = null, typeFilter = '', email = '', msg = '';
+try { auth = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { auth = null; }
+const saveAuth = a => { auth = a; try { a ? localStorage.setItem(STORE, JSON.stringify(a)) : localStorage.removeItem(STORE); } catch (e) {} };
+async function call(action, body = {}) {
+  const r = await fetch(`${SB}/functions/v1/school`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, action, token: auth?.token, ...body }) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && auth) { saveAuth(null); me = null; }
+  if (!r.ok) throw new Error(d.error || 'That didn\'t work. Try again.');
+  return d;
+}
+async function load() {
+  const r = await fetch(`${SB}/rest/v1/rpc/public_school`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, from_day: today() }) });
+  info = r.ok ? await r.json() : null;
+  if (info && auth) { try { me = await call('me'); } catch (e) { me = null; } }
+  draw();
+}
+const lessonOf = id => info.lessons.find(l => l.id === id), typeOf = id => info.types.find(t => t.id === id) || { name: 'Lesson' };
+const age = born => { if (!born) return null; const [y, m, d] = born.split('-').map(Number), n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0); };
+function head() {
+  const s = info.school;
+  return `${s.logo ? `<img class="logo" src="${SB}/storage/v1/object/public/yard-logos/${esc(s.logo)}" alt="">` : ''}<h1>${esc(s.name)}</h1><p class="sub">${esc(s.intro || 'Book a riding lesson.')}</p>
+    <div class="top card" style="padding:10px 14px">${auth ? `<span>Signed in as ${esc(auth.email)}</span><button class="linkish" data-go="out">Sign out</button>` : `<span>Booked before? Sign in to see your lessons.</span><button class="linkish" data-go="signin">Sign in</button>`}</div>`;
+}
+function listView() {
+  const ls = info.lessons.filter(l => !typeFilter || l.type_id === typeFilter), days = [...new Set(ls.map(l => l.on_date))];
+  const mine = me?.bookings || [];
+  return head() + (q.get('paid') && q.get('paid') !== 'cancelled' ? `<div class="card"><b>You're booked.</b> Thanks, your payment went through. A confirmation email is on its way.</div>` : '')
+    + (q.get('paid') === 'cancelled' ? '<div class="card err">No payment was taken and the lesson wasn\'t booked. Pick it again to try once more.</div>' : '')
+    + (mine.length ? `<h2>Your lessons</h2><div class="card">${mine.map(b => `<div class="lesson"><div><b>${esc(b.lesson)}</b><div class="note">${longDay(b.on_date)}, ${esc(b.start)} to ${esc(b.end)} · ${esc(me.riders.find(r => r.id === b.rider_id)?.name || '')}${b.paid ? ' · paid' : b.price_pence ? ` · ${money(b.price_pence)} to pay at the school` : ''}</div></div>${b.can_cancel ? `<button class="btn ghost small" data-cancel="${b.id}">Cancel</button>` : '<span class="note">Too late to cancel online</span>'}</div>`).join('')}</div>` : '')
+    + (info.types.length > 1 ? `<h2>Lessons</h2><div class="chips"><button class="chip ${typeFilter ? '' : 'on'}" data-type="">All</button>${info.types.map(t => `<button class="chip ${typeFilter === t.id ? 'on' : ''}" data-type="${t.id}">${esc(t.name)}</button>`).join('')}</div>` : '<h2>Lessons</h2>')
+    + (typeFilter ? (t => `<p class="note">${esc(t.details || '')} ${t.mins} minutes, ${money(t.price_pence)}${t.min_age ? `, age ${t.min_age} and over` : ''}${t.level ? `, for ${t.level} riders and up` : ''}.</p>`)(typeOf(typeFilter)) : '')
+    + (days.length ? days.map(d => `<div class="card"><b>${longDay(d)}</b>${ls.filter(l => l.on_date === d).map(l => `<div class="lesson"><div><b>${esc(l.start)}</b> ${esc(typeOf(l.type_id).name)}<div class="note">${l.instructor ? `with ${esc(l.instructor)} · ` : ''}${l.price_pence ? money(l.price_pence) : 'Free'} · ${l.left > 0 ? `${l.left} ${l.left === 1 ? 'place' : 'places'} left` : 'Full'}</div></div><button class="btn small" data-book="${l.id}" ${l.left > 0 ? '' : 'disabled'}>${l.left > 0 ? 'Book' : 'Full'}</button></div>`).join('')}</div>`).join('')
+      : '<div class="card note">No lessons with places in the next four weeks. Contact the school to ask about other times.</div>')
+    + `<p class="note">${info.school.cancel_hours ? `Cancel up to ${info.school.cancel_hours} hours before for a full refund.` : 'Cancel any time before the lesson for a full refund.'} ${info.school.phone ? `Questions? Call ${esc(info.school.phone)}.` : ''}</p>`;
+}
+function signinView() {
+  const l = pick && lessonOf(pick);
+  return head() + `<div class="card">${l ? `<p>Booking <b>${esc(typeOf(l.type_id).name)}</b>, ${longDay(l.on_date)} at ${esc(l.start)}.</p>` : ''}
+    ${view === 'signin' ? `<form id="f"><label for="email">Your email</label><input class="in" id="email" type="email" autocomplete="email" required maxlength="120" value="${esc(email)}">
+      <p class="note">We'll email you a six digit code. No password needed. Parents, use your own email and add your children as riders.</p><p class="err">${esc(msg)}</p><button class="btn" id="go">Send my code</button> <button type="button" class="btn ghost" data-go="list">Back</button></form>`
+    : `<form id="f"><label for="code">The code we emailed to ${esc(email)}</label><input class="in" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required pattern="[0-9]{6}">
+      <p class="err">${esc(msg)}</p><button class="btn" id="go">Sign in</button> <button type="button" class="btn ghost" data-go="signin">Use another email</button></form>`}</div>`;
+}
+function riderView() {
+  const l = lessonOf(pick), t = typeOf(l.type_id);
+  return head() + `<div class="card"><p>Booking <b>${esc(t.name)}</b>, ${longDay(l.on_date)} at ${esc(l.start)}${l.price_pence ? `, ${money(l.price_pence)}` : ''}.</p><h2 style="margin-top:6px">Who is riding?</h2>
+    ${me.riders.map(r => `<label class="tick"><input type="radio" name="rider" value="${r.id}" ${riderId === r.id ? 'checked' : ''}> <span><b>${esc(r.name)}</b><br><span class="note">${age(r.born_on) ?? ''} · ${LEVELS[r.level] || ''}${info.school.waiver && !r.signed ? ' · waiver to sign' : ''}</span></span></label>`).join('') || '<p class="note">Add the rider\'s details first.</p>'}
+    <p class="err">${esc(msg)}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${me.riders.length ? '<button class="btn" id="next">Next</button>' : ''}<button class="btn ghost" data-go="newrider">Add a rider</button><button class="btn ghost" data-go="list">Back</button></div></div>`;
+}
+function newRiderView() {
+  return head() + `<form class="card" id="f"><h2 style="margin-top:0">About the rider</h2>
+    <label for="r_name">Rider's full name</label><input class="in" id="r_name" required maxlength="80">
+    <div class="two"><div><label for="r_born">Date of birth</label><input class="in" id="r_born" type="date" required max="${today()}"></div><div><label for="r_level">Riding level</label><select class="in" id="r_level">${Object.entries(LEVELS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div></div>
+    <p class="note">Beginner: never ridden or only been led. Novice: walk and trot on their own. Intermediate: canter and small jumps. Advanced: confident at all paces and jumping.</p>
+    <div class="two"><div><label for="r_weight">Weight (kg)</label><input class="in" id="r_weight" type="number" min="10" max="250"></div><div><label for="r_height">Height (cm)</label><input class="in" id="r_height" type="number" min="60" max="230"></div></div>
+    <p class="note">The school uses weight and height to choose a horse that suits the rider.</p>
+    <label for="r_phone">Phone</label><input class="in" id="r_phone" type="tel" autocomplete="tel" maxlength="30">
+    <label for="r_medical">Medical conditions the instructor should know about</label><input class="in" id="r_medical" maxlength="500" placeholder="Asthma, epilepsy, allergies, recent injuries">
+    <div class="two"><div><label for="r_ename">Emergency contact</label><input class="in" id="r_ename" required maxlength="80"></div><div><label for="r_ephone">Their phone</label><input class="in" id="r_ephone" type="tel" required maxlength="30"></div></div>
+    <label for="r_guardian">Parent or guardian, if the rider is under 18</label><input class="in" id="r_guardian" maxlength="80">
+    <p class="err">${esc(msg)}</p><button class="btn" id="go">Save rider</button> <button type="button" class="btn ghost" data-go="rider">Back</button>
+    <p class="note">Only ${esc(info.school.name)} sees these details.</p></form>`;
+}
+function waiverView() {
+  const r = me.riders.find(x => x.id === riderId), minor = age(r.born_on) < 18;
+  return head() + `<form class="card" id="f"><h2 style="margin-top:0">Waiver for ${esc(r.name)}</h2><p class="note">The school asks every rider to agree to this before their first lesson.</p>
+    <div class="waiver">${esc(me.waiver)}</div>
+    <label class="tick"><input type="checkbox" id="agree"> <span>I have read this and agree${minor ? ` on behalf of ${esc(r.name)}, as their parent or guardian` : ''}.</span></label>
+    <label for="signed">${minor ? 'Your full name, as parent or guardian' : 'Your full name'}</label><input class="in" id="signed" required maxlength="80" autocomplete="name">
+    <p class="err">${esc(msg)}</p><button class="btn" id="go">Sign</button> <button type="button" class="btn ghost" data-go="rider">Back</button></form>`;
+}
+function confirmView() {
+  const l = lessonOf(pick), t = typeOf(l.type_id), r = me.riders.find(x => x.id === riderId), card = info.school.cards && l.price_pence > 0;
+  return head() + `<div class="card"><h2 style="margin-top:0">Check and book</h2><p><b>${esc(t.name)}</b> for <b>${esc(r.name)}</b><br>${longDay(l.on_date)}, ${esc(l.start)} to ${esc(l.end)}${l.instructor ? `, with ${esc(l.instructor)}` : ''}</p>
+    <p>${l.price_pence ? money(l.price_pence) : 'Free'}${l.price_pence ? (card ? ', paid by card on the next page, straight to the school.' : ', paid at the school when you arrive.') : ''}</p>
+    ${t.details ? `<p class="note">${esc(t.details)}</p>` : ''}<p class="note">Wear a riding hat to the current standard and boots with a small heel.</p>
+    <p class="err">${esc(msg)}</p><button class="btn" id="go">${card ? 'Book and pay' : 'Book'}</button> <button class="btn ghost" data-go="rider">Back</button></div>`;
+}
+function doneView(d) {
+  const l = lessonOf(pick);
+  return head() + `<div class="card"><h2 style="margin-top:0">You're booked</h2><p>${esc(typeOf(l.type_id).name)}, ${longDay(l.on_date)} at ${esc(l.start)}.</p><p>${d.pay_at_school ? `It's ${money(d.price_pence)}. Pay the school when you arrive.` : ''} A confirmation email is on its way.</p><button class="btn" data-go="list">Back to lessons</button></div>`;
+}
+let done = null;
+function draw() {
+  const app = $('app');
+  if (!info) { app.innerHTML = '<h1>Booking page not found</h1><p class="sub">This school isn\'t taking bookings online. Contact the school directly.</p>'; return; }
+  app.innerHTML = view === 'signin' || view === 'code' ? signinView() : view === 'rider' ? riderView() : view === 'newrider' ? newRiderView() : view === 'waiver' ? waiverView() : view === 'confirm' ? confirmView() : view === 'done' ? doneView(done) : listView();
+  for (const b of app.querySelectorAll('[data-type]')) b.onclick = () => { typeFilter = b.dataset.type; draw(); };
+  for (const b of app.querySelectorAll('[data-go]')) b.onclick = async e => { e.preventDefault(); msg = ''; const g = b.dataset.go;
+    if (g === 'out') { saveAuth(null); me = null; view = 'list'; return draw(); }
+    if (g === 'list') { pick = null; view = 'list'; if (auth) { try { me = await call('me'); } catch (x) {} } return draw(); }
+    view = g; draw(); scrollTo(0, 0); };
+  for (const b of app.querySelectorAll('[data-book]')) b.onclick = () => { pick = b.dataset.book; msg = ''; view = auth && me ? 'rider' : 'signin'; draw(); scrollTo(0, 0); };
+  for (const b of app.querySelectorAll('[data-cancel]')) b.onclick = async () => {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to cancel'; return; }
+    b.disabled = true; try { const d = await call('cancel', { booking_id: b.dataset.cancel }); me = await call('me'); info = await (await fetch(`${SB}/rest/v1/rpc/public_school`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, from_day: today() }) })).json(); draw();
+      alert_(d.refunded_pence ? `Cancelled. ${money(d.refunded_pence)} is on its way back to your card.` : 'Cancelled.'); } catch (x) { b.disabled = false; b.textContent = 'Cancel'; alert_(x.message); } };
+  const f = $('f'), go = $('go'), next = $('next');
+  if (next) next.onclick = () => { const c = app.querySelector('[name=rider]:checked'); if (!c) { msg = 'Pick who is riding'; return draw(); } riderId = c.value; const r = me.riders.find(x => x.id === riderId); msg = ''; view = info.school.waiver && !r.signed ? 'waiver' : 'confirm'; draw(); scrollTo(0, 0); };
+  if (view === 'confirm' && go) go.onclick = async () => { go.disabled = true; msg = '';
+    try { const d = await call('book', { rider_id: riderId, lesson_id: pick }); if (d.url) { location.href = d.url; return; } done = d; view = 'done'; me = await call('me'); draw(); }
+    catch (x) { msg = x.message; draw(); } };
+  if (f) f.onsubmit = async e => { e.preventDefault(); go.disabled = true; msg = '';
+    try {
+      if (view === 'signin') { email = $('email').value.trim().toLowerCase(); await call('code', { email }); view = 'code'; }
+      else if (view === 'code') { const d = await call('verify', { email, code: $('code').value.trim() }); saveAuth({ token: d.token, email: d.email }); me = await call('me'); view = pick ? 'rider' : 'list'; }
+      else if (view === 'newrider') { const v = id => $(id).value;
+        const d = await call('rider', { rider: { name: v('r_name'), born_on: v('r_born'), level: v('r_level'), weight_kg: v('r_weight'), height_cm: v('r_height'), phone: v('r_phone'), medical: v('r_medical'), emergency_name: v('r_ename'), emergency_phone: v('r_ephone'), guardian_name: v('r_guardian') } });
+        me = await call('me'); riderId = d.id; view = pick ? 'rider' : 'list'; }
+      else if (view === 'waiver') { await call('sign', { rider_id: riderId, signed_name: $('signed').value, agree: $('agree').checked }); me = await call('me'); view = 'confirm'; }
+    } catch (x) { const er = f.querySelector('.err'); if (er) er.textContent = x.message; go.disabled = false; return; }
+    draw(); scrollTo(0, 0); };
+}
+function alert_(t) { const p = document.createElement('div'); p.className = 'card'; p.setAttribute('role', 'status'); p.textContent = t; $('app').prepend(p); scrollTo(0, 0); }
+if (!/^[a-z0-9-]{4,40}$/.test(slug)) { info = null; draw(); } else load().catch(() => { $('app').innerHTML = '<p class="err">The booking page couldn\'t load. Check your connection and try again.</p>'; });
+</script>
+</body></html>
