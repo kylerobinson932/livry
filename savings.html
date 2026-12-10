@@ -41,7 +41,7 @@ td.y{color:#108a80;font-weight:600}td.n{color:#9aa5ae}.tw{overflow-x:auto;border
 <div><div class="res" aria-live="polite"><div>Each month Livry could save you about</div><div class="big" id="total">£0</div>
 <dl><dt>Time back</dt><dd id="t1"></dd><dt>Value of that time</dt><dd id="t2"></dd><dt>Extras now billed</dt><dd id="t3"></dd><dt>Livry Pro</dt><dd id="t4"></dd></dl>
 <div id="t5" style="color:#c9d6e2;font-size:15px"></div></div>
-<p class="note">Livry is free for up to 3 horses. Pro is £19.99 + VAT a month for any number of horses, and founding yards pay £9.99 + VAT for life. These are estimates from the numbers you put in, not a promise.</p>
+<p class="note">Livry is free for any number of horses. The savings here come from Pro, which is £19.99 + VAT a month for any number of horses, and founding yards pay £9.99 + VAT for life. These are estimates from the numbers you put in, not a promise.</p>
 <p><a class="btn" href="/app/?demo">Look round an example yard</a> <a class="btn dark" href="/app/?start">Start free</a></p></div>
 </div></section>
 <footer><div class="wrap"><a href="/">Livry</a><a href="/why.html">Why Livry</a><a href="/savings.html">Savings calculator</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><span>Made by AyrERP Ltd in Ayrshire</span></div></footer>
@@ -50,7 +50,7 @@ td.y{color:#108a80;font-weight:600}td.n{color:#9aa5ae}.tw{overflow-x:auto;border
 const $ = id => document.getElementById(id), num = id => Math.max(0, Number($(id).value) || 0), gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
 function calc() {
   const horses = num('horses'), hrs = num('hours') * 52 / 12 * Math.min(num('cut'), 100) / 100, time = hrs * num('rate'), extras = horses * num('missed');
-  const pro = horses <= 3 ? 0 : 23.99, net = time + extras - pro;
+  const pro = 23.99, net = time + extras - pro;
   $('t1').textContent = hrs.toFixed(1) + ' hours'; $('t2').textContent = gbp(time); $('t3').textContent = gbp(extras); $('t4').textContent = pro ? '−£23.99 inc VAT' : 'Free';
   $('total').textContent = gbp(Math.max(0, net));
   const owed = horses * 400 * num('late') / 30;
