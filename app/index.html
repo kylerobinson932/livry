@@ -15,7 +15,8 @@
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{margin:0;letter-spacing:-.01em;font-family:var(--head);font-weight:600}h1{font-size:26px}h2{font-size:18px}h3{font-size:15px}
 .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}.main{min-width:0}
-.side{background:var(--green);color:#d9e1ea;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px}
+.side{background:var(--green);color:#d9e1ea;padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px}
+.side>*{flex-shrink:0}
 .brand{display:flex;gap:10px;align-items:center;padding:4px 8px 16px}.brand .logo{width:38px;height:38px;border-radius:8px;background:var(--tan);color:#fff;display:grid;place-items:center;flex:none}.brand .logo .si{width:24px;height:24px}.brand .logo .si.mark{width:32px;height:32px}.logo.big .si.mark{width:60px;height:60px}.glogo .si.mark{width:40px;height:40px}
 .brand b{display:block;font-size:15px;font-family:var(--head);font-weight:600;color:#fff}.brand small{opacity:.65;font-size:12px}
 .nav{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-weight:500;font-size:14.5px;color:#c3ccd8;text-align:left;width:100%;position:relative}
