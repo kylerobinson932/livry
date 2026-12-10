@@ -34,6 +34,18 @@
 <h2>Emails from your yard</h2>
 <p>When a yard manager emails an invoice, statement or reminder from Livry, we send it through Resend using the livery's email address held by the yard. Replies go to the yard's own email address.</p>
 
+<h2>Booking a yard's arena</h2>
+<p>If you book a yard's arena from its public booking page, we pass your name, email, phone number and any note to that yard so it knows who is booked in, and we email you a confirmation. If you pay by card, Stripe handles the payment on the yard's own Stripe account. The yard is responsible for your booking details, and we keep them for as long as the yard keeps its Livry account.</p>
+
+<h2>Help messages</h2>
+<p>If you send a question from the help button, we keep it with your name, your yard and the page you were on, so we can reply. Only the Livry team sees it.</p>
+
+<h2>Xero and QuickBooks</h2>
+<p>If a yard links Xero or QuickBooks, Livry sends that yard's liveries' names, emails and phone numbers, its invoices and its payments to the yard's own accounts. The yard chooses to do this and can unlink at any time. The keys that let Livry do it are stored encrypted.</p>
+
+<h2>Moving to a new yard</h2>
+<p>If you give a move code to a new yard, that yard gets a copy of your horse's details, care notes, health dates and documents, and adds you as a livery. Nothing moves until the new yard uses the code, and your old yard keeps its own copy.</p>
+
 <h2>Notifications</h2>
 <p>If you allow notifications in the phone app, we send things like new requests, invoices and urgent problems through Google Firebase Cloud Messaging, which passes them to Apple for iPhones. Only the notification title and a short line of text are sent. You can turn notifications off at any time in your phone's settings.</p>
 
@@ -42,6 +54,8 @@
 <li>Supabase, our database and sign-in provider, stores the data in its London region</li>
 <li>Resend sends sign-in and account emails, and emails a yard sends to its liveries, from its Ireland region</li>
 <li>Stripe handles card payments and Direct Debits</li>
+<li>Esri supplies the satellite pictures on the field map</li>
+<li>Xero or QuickBooks, only if a yard links them</li>
 <li>Google Firebase and Apple deliver phone notifications</li>
 <li>GitHub hosts the website and keeps standard web server logs</li>
 <li>Google Fonts supplies the fonts on our website, so your browser connects to Google to load them</li>
