@@ -46,6 +46,14 @@ header nav a{text-decoration:none;opacity:.85}header nav a:hover{opacity:1}
 @media(max-width:820px){.getapp{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:6;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;background:var(--teal);color:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:600;font-size:15px;text-decoration:none}.getapp span.b{background:#fff;color:var(--navy);padding:8px 14px;border-radius:8px;white-space:nowrap}body{padding-bottom:76px}}
 .shot{border-radius:12px;box-shadow:0 30px 60px rgba(0,0,0,.35);width:100%;display:block;border:1px solid rgba(255,255,255,.12)}
 .hero .pics{position:relative;margin-bottom:-40px}
+.tour{background:var(--navy);color:#fff;padding:60px 0}
+.tour .wrap{display:grid;grid-template-columns:300px 1fr;gap:48px;align-items:center}
+.tour video.main{width:100%;border-radius:22px;box-shadow:0 20px 40px rgba(0,0,0,.4);display:block}
+.tour h2{color:#fff}.tour p{color:#c9d6e2}
+.howto{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.howto figure{margin:0}.howto video{width:100%;border-radius:12px;display:block;background:#0e1720}
+.howto figcaption{font-size:14px;color:#c9d6e2;margin-top:6px}
+@media (max-width:860px){.tour .wrap{grid-template-columns:1fr}.tour video.main{max-width:300px;margin:0 auto}.howto{grid-template-columns:repeat(2,1fr)}}
 .hero .phone{position:absolute;right:-10px;bottom:-30px;width:30%;border-radius:22px;border:6px solid #0e1720;box-shadow:0 20px 40px rgba(0,0,0,.4)}
 section{padding:80px 0}
 section.alt{background:var(--bg)}
@@ -110,6 +118,22 @@ footer a{color:#fff}
   <div class="pics"><img class="shot" src="img/today.jpg" alt="The Livry daily board for a livery yard, with requests waiting, open issues and today's jobs"><img class="phone" src="img/phone.jpg" alt="Livry on a phone"></div>
 </div></div>
 
+<section class="tour" id="tour"><div class="wrap">
+  <video class="main" src="media/livry-tour.mp4" poster="media/livry-tour.jpg" autoplay muted loop playsinline preload="metadata" aria-label="A short tour of Livry. A livery asks for a rug change, the yard accepts, a notice gets a reply and the month's invoices are made in one tap"></video>
+  <div>
+    <div class="kicker">See it working</div>
+    <h2>Your yard, in under a minute</h2>
+    <p>A livery asks for a job and the yard accepts it in one tap. Notices go to everyone and the replies sit underneath. At month end the invoices are already worked out. Everyone gets a notification, so nobody has to chase.</p>
+    <h3 style="color:#fff;margin-top:26px;font-size:20px">See how it works</h3>
+    <div class="howto">
+      <figure><video src="media/livry-how-to-ask-the-yard.mp4" poster="media/livry-how-to-ask-the-yard.jpg" controls muted playsinline preload="none"></video><figcaption>Asking the yard for a job</figcaption></figure>
+      <figure><video src="media/noticeboard-how-to.mp4" poster="media/noticeboard-how-to.jpg" controls muted playsinline preload="none"></video><figcaption>The noticeboard</figcaption></figure>
+      <figure><video src="media/livry-how-to-order-hay.mp4" poster="media/livry-how-to-order-hay.jpg" controls muted playsinline preload="none"></video><figcaption>Ordering hay or bedding</figcaption></figure>
+      <figure><video src="media/livry-how-to-report-a-problem.mp4" poster="media/livry-how-to-report-a-problem.jpg" controls muted playsinline preload="none"></video><figcaption>Reporting a problem</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
 <section id="features"><div class="wrap">
   <div class="kicker">What Livry does</div>
   <h2>Everything your yard needs, in one place</h2>
@@ -125,8 +149,14 @@ footer a{color:#fff}
     <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 20h18v1.5H3Zm1.5-9H8v8H4.5Zm5.75-7h3.5v15h-3.5ZM16 14h3.5v5H16Z"/></svg></div><h3>Profit per horse</h3><p>See what each horse earns the yard after hay, bedding, staff time and overheads. Spot the packages that lose money.</p></div>
     <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v17H4V4h3Zm-1 7v10h12V9Z"/></svg></div><h3>Farrier and vet visits</h3><p>A shared diary for farrier, vet, dentist and worming. Your farrier and vet can have their own free login to leave notes.</p></div>
     <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9.4 16.6 5.3 12.5l-1.4 1.4 5.5 5.5L20.1 8.7l-1.4-1.4Z"/></svg></div><h3>Round sheet and fields today</h3><p>Every job, order and feed for the day on one list staff can tick off or print. Set the fields as out, restricted or in, and everyone gets told straight away.</p></div>
-    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3Zm2 2v10h14V7Zm2 2h4v6H7Zm6 0h4v2h-4Zm0 4h4v2h-4Z"/></svg></div><h3>Arena bookings and hire</h3><p>Liveries book arena slots in the app. Make it free or charge per slot, and paid bookings go straight onto their monthly invoice.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3Zm2 2v10h14V7Zm2 2h4v6H7Zm6 0h4v2h-4Zm0 4h4v2h-4Z"/></svg></div><h3>Arena bookings and hire</h3><p>Liveries book arena slots in the app, free or charged to their invoice. Outside riders book on your own page and pay by card before they arrive.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22Zm0 4.5L19.5 19h-15ZM11 10h2v5h-2Zm0 6h2v2h-2Z"/></svg></div><h3>Problems reported with a photo</h3><p>A leaking trough or a broken fence is reported in seconds. You're told straight away, and whoever reported it gets every update until it's fixed.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm6-6V11a6 6 0 0 0-5-5.9V4h-2v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1Z"/></svg></div><h3>Everyone kept in the loop</h3><p>Notifications on their phone when a request is accepted, a job is done, a notice gets a reply, an order is delivered or a payment arrives. Nobody has to chase.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2Zm2 2v2h16V8Zm0 5v3h6v-3Z"/></svg></div><h3>Card payments and Direct Debit</h3><p>Liveries pay their invoice by card, or set up Direct Debit once and it's collected when you send it. The money goes straight to your own bank.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Zm6-.3v11.1l6 2.5V8.7Z"/></svg></div><h3>Fields on a satellite map</h3><p>Draw your fields on a satellite picture, see the acres, who's turned out where and which fields are resting.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M8 3h8v4h4v14H4V7h4Zm2 2v2h4V5Zm-4 4v10h12V9Zm2 2h8v2H8Zm0 4h5v2H8Z"/></svg></div><h3>Liveries take their records with them</h3><p>When a livery moves yards, a move code takes their horse's records across, so nothing is typed in twice.</p></div>
     <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6Zm8 1.5V8h4.5ZM9 13l2 2 4-4 1 1-5 5-3-3Z"/></svg></div><h3>Livery agreements and documents</h3><p>Liveries sign their agreement in the app. Passports, jabs and insurance are kept on file with reminders before they expire.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm-5 8h10l-1 4h-3v6h-2v-6H8Z"/></svg></div><h3>Riding school add-on</h3><p>Lessons and hacks booked and paid for online, gift vouchers, lesson packs and signed waivers. £10 plus VAT a month on Pro.</p></div>
   </div>
 </div></section>
 
@@ -144,16 +174,22 @@ footer a{color:#fff}
   </div>
   <div class="split" style="margin-top:60px">
     <div class="txt"><div class="kicker">Stock</div><h2>Never run out of haylage</h2>
-      <ul><li>Log deliveries from your suppliers</li><li>Stock comes off as it's sold or used on the yard</li><li>Set a reorder level and see what's running low</li><li>Supplier bills straight to Xero or QuickBooks</li></ul></div>
+      <ul><li>Log deliveries from your suppliers</li><li>Stock comes off as it's sold or used on the yard</li><li>Set a reorder level and see what's running low</li><li>Supplier bills straight to Xero or Sage</li></ul></div>
     <img class="shot" src="img/stock.jpg" alt="Stock levels for haylage, hay, shavings and straw with reorder alerts" loading="lazy">
+  </div>
+  <div class="split rev" style="margin-top:60px">
+    <img class="shot" src="img/school.jpg" alt="Riding school day with lessons, riders and the horse on each rider" loading="lazy">
+    <div class="txt"><div class="kicker">Riding school add-on</div><h2>Run lessons and hacks alongside the yard</h2>
+      <p class="note">£10 plus VAT a month on top of Pro.</p>
+      <ul><li>Riders book and pay for lessons and hacks on your own booking page</li><li>Gift vouchers and lesson packs, like 10 lessons for the price of 9</li><li>Waivers signed online, by a parent for under 18s</li><li>Put a horse on each rider, with warnings for weight, level and workload</li><li>Each horse's workload kept for your licence inspection</li></ul></div>
   </div>
 </div></section>
 
 <section id="accounts"><div class="wrap">
   <div class="kicker">Your accounts</div>
   <h2>Hands the figures to your accounts package</h2>
-  <p class="intro">Livry builds your invoices, supplier bills and staff hours, then hands them to the package you already use. Using something else? We can integrate Livry with other systems on request.</p>
-  <div class="integr"><div>Xero</div><div>QuickBooks</div><div>Spreadsheet (CSV)</div><div style="font-size:16px">Other systems on request</div></div>
+  <p class="intro">Link Xero or Sage Accounting and Livry sends your liveries, invoices and payments across for you. Sage 50 users get files ready to import. Using something else? We can integrate Livry with other systems on request.</p>
+  <div class="integr"><div>Xero</div><div>Sage</div><div>Sage 50 (CSV)</div><div style="font-size:16px">QuickBooks, coming soon</div><div>Spreadsheet (CSV)</div><div style="font-size:16px">Other systems on request</div></div>
 </div></section>
 
 <section id="pricing" class="alt"><div class="wrap">
@@ -161,10 +197,10 @@ footer a{color:#fff}
   <h2>Simple pricing for the whole yard</h2>
   <p class="intro">Free for any size of yard, with no horse limit. Pro adds the tools that save the most time, at one price however many liveries and staff you have. No contract, and you can export your data at any time.</p>
   <div class="plans">
-    <table class="cmp"><thead><tr><th></th><th><span class="pn">Free</span><span class="pa">&pound;0</span></th><th class="hl"><span class="pn">Pro</span><span class="pa">&pound;19.99 + VAT<small> a month</small></span><span class="pa" style="font-size:13px">&pound;23.99 inc VAT</span><span class="pa" style="font-size:13px;color:var(--teal,#14a398)">or &pound;199.90 + VAT a year, 12 months for the price of 10</span></th></tr></thead>
-    <tbody><tr><th>Round sheet and fields today</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Livery requests, rug changes, turn out and bring in</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Yard noticeboard for announcements and updates</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Horse and livery profiles: feed, rugs, medication</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Farrier, vet and worming diary</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Free logins for liveries, vets and farriers</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Monthly invoices with hay, bedding and extras</th><td>One at a time</td><td class="hl">All in one tap</td></tr><tr><th>Horses</th><td>Unlimited</td><td class="hl">Unlimited</td></tr><tr><th>Manager logins</th><td>1</td><td class="hl">Unlimited</td></tr><tr><th>Staff logins, rota, clock in and out, and pay</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Stock and suppliers, with low stock alerts</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Profit per horse</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Arena bookings, free or charged</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Livery agreements and document reminders</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Exports to Xero, QuickBooks and spreadsheets</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Card payments from liveries</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>History on screen</th><td>Last 12 months</td><td class="hl">Everything</td></tr><tr><th>Help setting up, online</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr></tbody>
+    <table class="cmp"><thead><tr><th></th><th><span class="pn">Free</span><span class="pa">&pound;0</span></th><th class="hl"><span class="pn">Pro</span><span class="pa">&pound;19.99 plus VAT<small> a month</small></span><span class="pa" style="font-size:13px">&pound;23.99 inc VAT</span><span class="pa" style="font-size:13px;color:var(--teal,#14a398)">or &pound;199.90 plus VAT a year, 12 months for the price of 10</span></th></tr></thead>
+    <tbody><tr><th>Round sheet and fields today</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Livery requests, rug changes, turn out and bring in</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Yard noticeboard for announcements and updates</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Horse and livery profiles: feed, rugs, medication</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Farrier, vet and worming diary</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Problems reported with a photo</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Notifications on liveries' and staff phones</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Free logins for liveries, vets and farriers</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr><tr><th>Monthly invoices with hay, bedding and extras</th><td>One at a time</td><td class="hl">All in one tap</td></tr><tr><th>Horses</th><td>Unlimited</td><td class="hl">Unlimited</td></tr><tr><th>Manager logins</th><td>1</td><td class="hl">Unlimited</td></tr><tr><th>Staff logins, rota, clock in and out, and pay</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Stock and suppliers, with low stock alerts</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Profit per horse</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Arena bookings, free or charged, and hire to outside riders</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Livery agreements and document reminders</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Link Xero or Sage, and spreadsheet exports</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Card payments and Direct Debit from liveries</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>History on screen</th><td>Last 12 months</td><td class="hl">Everything</td></tr><tr><th>Fields on a satellite map</th><td class="no">&ndash;</td><td class="hl y">&#10003;</td></tr><tr><th>Riding school add-on, with online booking, vouchers and packs</th><td class="no">&ndash;</td><td class="hl">&pound;10 plus VAT a month</td></tr><tr><th>Help setting up, and support when you need it</th><td class="y">&#10003;</td><td class="hl y">&#10003;</td></tr></tbody>
     <tfoot><tr><th></th><td><a class="btn dark" href="app/?start">Start free</a></td><td class="hl"><a class="btn teal" href="mailto:hello@ayrerp.co.uk?subject=Livry%20Pro">Go Pro</a></td></tr></tfoot></table>
-    <div class="price addon"><h3>Your own branding</h3><div class="amt">+&pound;10 + VAT<small> a month</small></div><ul><li>Your logo and colours</li><li>Your own web address, like app.yourlivery.co.uk</li><li>Liveries see your yard, not ours</li></ul><a class="btn dark" href="mailto:hello@ayrerp.co.uk?subject=Livry%20branding">Ask about branding</a></div>
+    <div class="price addon"><h3>Your own branding</h3><div class="amt">&pound;10 plus VAT<small> a month</small></div><ul><li>Your logo and colours</li><li>Your own web address, like app.yourlivery.co.uk</li><li>Liveries see your yard, not ours</li></ul><a class="btn dark" href="mailto:hello@ayrerp.co.uk?subject=Livry%20branding">Ask about branding</a></div>
   </div>
   <p class="small" style="margin-top:14px">Nothing is lost if you go back to free. Everything you've added stays, and comes back when you upgrade.</p>
 </div></section>
@@ -173,9 +209,9 @@ footer a{color:#fff}
   <div class="offer">
     <div>
       <div class="kicker">Founding yard offer</div>
-      <h2>Pro for £9.99 + VAT a month, for life, for our first 3 yards</h2>
-      <p>The first 3 yards to sign up get a 3 month free trial. When the trial ends, send us your honest feedback and Pro is yours for £9.99 + VAT a month (£11.99 inc VAT) for as long as you're with us. That's half price, fixed for life, even if our prices go up.</p>
-      <div class="steps"><div>1. Claim a place</div><div>2. 3 month free trial</div><div>3. Send your feedback</div><div>4. £9.99 + VAT a month for life</div></div>
+      <h2>Pro for £9.99 plus VAT a month, for life, for our first 3 yards</h2>
+      <p>The first 3 yards to sign up get a 3 month free trial. When the trial ends, send us your honest feedback and Pro is yours for £9.99 plus VAT a month (£11.99 inc VAT) for as long as you're with us. That's half price, fixed for life, even if our prices go up.</p>
+      <div class="steps"><div>1. Claim a place</div><div>2. 3 month free trial</div><div>3. Send your feedback</div><div>4. £9.99 plus VAT a month for life</div></div>
       <a class="btn teal" href="app/?start&founding">Claim a founding place</a>
     </div>
     <div style="text-align:center"><div class="places" id="places">3</div><div>of 3 places left</div></div>
