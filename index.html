@@ -54,6 +54,13 @@ header nav a{text-decoration:none;opacity:.85}header nav a:hover{opacity:1}
 .howto figure{margin:0}.howto video{width:100%;border-radius:12px;display:block;background:#0e1720}
 .howto figcaption{font-size:14px;color:#c9d6e2;margin-top:6px}
 @media (max-width:860px){.tour .wrap{grid-template-columns:1fr}.tour video.main{max-width:300px;margin:0 auto}.howto{grid-template-columns:repeat(2,1fr)}}
+.clip{all:unset;cursor:pointer;display:block;position:relative;border-radius:12px;overflow:hidden;background:#0e1720;aspect-ratio:9/16;width:100%}
+.clip img,.clip video{width:100%;height:100%;object-fit:cover;display:block}
+.clip .play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--teal);box-shadow:0 6px 20px rgba(0,0,0,.45);transition:transform .15s}
+.clip .play:after{content:"";position:absolute;left:25px;top:19px;border-style:solid;border-width:13px 0 13px 21px;border-color:transparent transparent transparent #fff}
+.clip:hover .play,.clip:focus-visible .play{transform:scale(1.1)}
+.clip:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.tour video.main{cursor:pointer}
 .hero .phone{position:absolute;right:-10px;bottom:-30px;width:30%;border-radius:22px;border:6px solid #0e1720;box-shadow:0 20px 40px rgba(0,0,0,.4)}
 section{padding:80px 0}
 section.alt{background:var(--bg)}
@@ -126,10 +133,10 @@ footer a{color:#fff}
     <p>A livery asks for a job and the yard accepts it in one tap. Notices go to everyone and the replies sit underneath. At month end the invoices are already worked out. Everyone gets a notification, so nobody has to chase.</p>
     <h3 style="color:#fff;margin-top:26px;font-size:20px">See how it works</h3>
     <div class="howto">
-      <figure><video src="media/livry-how-to-ask-the-yard.mp4" poster="media/livry-how-to-ask-the-yard.jpg" controls muted playsinline preload="none"></video><figcaption>Asking the yard for a job</figcaption></figure>
-      <figure><video src="media/noticeboard-how-to.mp4" poster="media/noticeboard-how-to.jpg" controls muted playsinline preload="none"></video><figcaption>The noticeboard</figcaption></figure>
-      <figure><video src="media/livry-how-to-order-hay.mp4" poster="media/livry-how-to-order-hay.jpg" controls muted playsinline preload="none"></video><figcaption>Ordering hay or bedding</figcaption></figure>
-      <figure><video src="media/livry-how-to-report-a-problem.mp4" poster="media/livry-how-to-report-a-problem.jpg" controls muted playsinline preload="none"></video><figcaption>Reporting a problem</figcaption></figure>
+      <figure><button class="clip" data-src="media/livry-how-to-ask-the-yard.mp4" aria-label="Play: Asking the yard for a job"><img src="media/livry-how-to-ask-the-yard.jpg" alt="" loading="lazy"><span class="play"></span></button><figcaption>Asking the yard for a job</figcaption></figure>
+      <figure><button class="clip" data-src="media/noticeboard-how-to.mp4" aria-label="Play: The noticeboard"><img src="media/noticeboard-how-to.jpg" alt="" loading="lazy"><span class="play"></span></button><figcaption>The noticeboard</figcaption></figure>
+      <figure><button class="clip" data-src="media/livry-how-to-order-hay.mp4" aria-label="Play: Ordering hay or bedding"><img src="media/livry-how-to-order-hay.jpg" alt="" loading="lazy"><span class="play"></span></button><figcaption>Ordering hay or bedding</figcaption></figure>
+      <figure><button class="clip" data-src="media/livry-how-to-report-a-problem.mp4" aria-label="Play: Reporting a problem"><img src="media/livry-how-to-report-a-problem.jpg" alt="" loading="lazy"><span class="play"></span></button><figcaption>Reporting a problem</figcaption></figure>
     </div>
   </div>
 </div></section>
@@ -233,5 +240,24 @@ fetch('https://suprcmvvvjtnqnmcfdvz.supabase.co/rest/v1/rpc/founding_places_left
 if(ios){g.href='https://apps.apple.com/gb/app/livry-livery-yard-manager/id6844990325';}else if(and){g.href='app/?start';g.querySelector('.b').textContent='Start free';var a=st.querySelector('[data-os=android]');st.insertBefore(a,st.firstChild);}})();
 </script>
 <script src="/consent.js"></script>
+<script>
+(function(){
+  var phone=matchMedia('(max-width:860px)').matches;
+  function full(v){try{if(v.requestFullscreen)v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}catch(e){}}
+  document.querySelectorAll('.clip').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(b.querySelector('video'))return;
+      document.querySelectorAll('.clip video').forEach(function(o){o.pause()});
+      var v=document.createElement('video');
+      v.src=b.dataset.src;v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;
+      b.innerHTML='';b.appendChild(v);b.style.cursor='default';
+      var p=v.play();if(p&&p.catch)p.catch(function(){});
+      if(phone)full(v);
+    });
+  });
+  var m=document.querySelector('.tour video.main');
+  if(m)m.addEventListener('click',function(){m.currentTime=0;m.play();full(m)});
+})();
+</script>
 </body>
 </html>
