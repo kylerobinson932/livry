@@ -95,6 +95,7 @@ h2{font-size:38px}
 .price ul{padding-left:18px;color:var(--sub);font-size:15.5px;flex:1}
 .offer{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:40px;display:grid;grid-template-columns:1.4fr 1fr;gap:30px;align-items:center}
 .offer p{color:#c9d6e2}
+.sform{display:grid;gap:10px}.sform label{display:grid;gap:4px;font-weight:600;font-size:14px;color:#fff}.sform input,.sform select{padding:11px 12px;border-radius:8px;border:0;font:16px Inter,system-ui,sans-serif;color:var(--ink)}.sform .hp{position:absolute;left:-9999px}.sform .btn{border:0;cursor:pointer;font:600 16px Inter,system-ui,sans-serif}
 .places{font-family:'Space Grotesk',Inter,sans-serif;font-size:64px;font-weight:700;color:var(--teal);line-height:1}
 .steps{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.steps div{background:rgba(255,255,255,.08);border-radius:20px;padding:6px 14px;font-size:14px}
 .note{color:var(--sub);font-size:15px}
@@ -117,17 +118,17 @@ footer a{color:#fff}
 <body>
 <header><div class="wrap">
   <a class="brand" href="#"><img src="img/mark.png" alt="">Livry</a>
-  <nav><a class="hide" href="#features">Features</a><a class="hide" href="pricing.html">Pricing</a><a class="hide" href="#founding">Founding offer</a><a href="app/">Sign in</a><a class="btn teal small" href="app/?demo">Look round</a></nav>
+  <nav><a class="hide" href="#features">Features</a><a class="hide" href="pricing.html">Pricing</a><a class="hide" href="#setup">Free setup</a><a href="app/">Sign in</a><a class="btn teal small" href="app/?demo">Look round</a></nav>
 </div></header>
 
-<div class="hero"><div class="wrap">
+<div class="hero" id="founding"><div class="wrap">
   <div>
     <div class="free">Free for every yard, any size. No horse limit.</div>
     <h1>Your whole yard,<br><span>in one place.</span></h1>
     <p class="lead">Livry brings your yard chat and private messages, your invoices and payments, and every livery and horse into one app, linked to Xero or Sage. See how the yard stands at a glance, and every extra ends up on the bill with nothing to chase.</p>
     <div class="stores" id="get-app"><a class="store" data-os="ios" href="https://apps.apple.com/gb/app/livry-livery-yard-manager/id6844990325"><small>Download on the</small>App Store</a><span class="store soon" data-os="android"><small>Android app</small>Out this week</span></div>
-    <div class="ctas"><a class="btn teal" href="app/?demo">Look round an example yard</a><a class="btn line" href="app/?start">Start your yard free</a></div>
-    <p class="small">No sign up needed to look round. Free for your liveries, staff, farrier and vet too.</p>
+    <div class="ctas"><a class="btn teal" href="app/?start">Start your yard free</a><a class="btn line" href="app/?demo">Look round an example yard</a></div>
+    <p class="small">Rather we did it? <a href="#setup" style="color:#fff;font-weight:600">Leave your number and Kyle will set your yard up for you, free.</a> Free for your liveries, staff, farrier and vet too.</p>
   </div>
   <div class="pics"><img class="shot" src="img/today.jpg" alt="The Livry daily board for a livery yard, with requests waiting, open issues and today's jobs"><img class="phone" src="img/phone.jpg" alt="Livry on a phone"></div>
 </div></div>
@@ -230,16 +231,24 @@ footer a{color:#fff}
   <p style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><a class="btn teal" href="pricing.html">See full pricing</a><span class="small">Prices are before VAT.</span></p>
 </div></section>
 
-<section id="founding"><div class="wrap">
+<section id="setup"><div class="wrap">
   <div class="offer">
     <div>
-      <div class="kicker">Founding yard offer</div>
-      <h2>Pro for £9.99 plus VAT a month, for life, for our first 3 yards</h2>
-      <p>The first 3 yards to sign up get a 3 month free trial. When the trial ends, send us your honest feedback and Pro is yours for £9.99 plus VAT a month (£11.99 inc VAT) for as long as you're with us. That's half price, fixed for life, even if our prices go up.</p>
-      <div class="steps"><div>1. Claim a place</div><div>2. 3 month free trial</div><div>3. Send your feedback</div><div>4. £9.99 plus VAT a month for life</div></div>
-      <a class="btn teal" href="app/?start&founding">Claim a founding place</a>
+      <div class="kicker">Free setup</div>
+      <h2>We'll set your yard up for you, free</h2>
+      <p>Send us your list of liveries and horses, a spreadsheet, or even a photo of the whiteboard, and Kyle will have your yard ready to look round, usually within a day. Then he's on hand for any questions, problems or ideas.</p>
+      <div class="steps"><div>1. Leave your details</div><div>2. Kyle gets in touch</div><div>3. Your yard is set up</div><div>4. Invite your liveries</div></div>
     </div>
-    <div style="text-align:center"><div class="places" id="places">3</div><div>of 3 places left</div></div>
+    <form id="setupForm" class="sform" novalidate>
+      <label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>
+      <label>Yard name<input name="yard" autocomplete="organization" maxlength="120"></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+      <label>Email<input name="email" type="email" autocomplete="email" maxlength="160"></label>
+      <label>How many horses<select name="horses"><option value="">Choose</option><option>Under 10</option><option>10 to 25</option><option>26 to 50</option><option>Over 50</option></select></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="btn teal" type="submit">Set my yard up</button>
+      <p class="small" id="setupMsg">We only use these to set up your yard and get in touch about it. See our <a href="privacy.html" style="color:#fff">privacy notice</a>.</p>
+    </form>
   </div>
 </div></section>
 
@@ -248,9 +257,22 @@ footer a{color:#fff}
   <div>Questions? <a href="mailto:hello@ayrerp.co.uk">hello@ayrerp.co.uk</a><br><a href="https://www.facebook.com/livryapp">Facebook</a> · <a href="why.html">Why Livry</a> · <a href="savings.html">Savings calculator</a> · <a href="livery-yard-software.html">Livery yard software</a> · <a href="livery-yard-software-scotland.html">Scotland</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="#" data-cookies>Cookie settings</a> · <a href="https://ayrerp.co.uk">AyrERP</a></div>
 </div></footer>
 <script>
-// Live count of founding places left. The key below is Supabase's public key, safe to show in a web page.
-fetch('https://suprcmvvvjtnqnmcfdvz.supabase.co/rest/v1/rpc/founding_places_left', { method: 'POST', headers: { apikey: 'sb_publishable_YUIXmttBwbqy0KLsFAPl4w_-jlbS8GF', 'Content-Type': 'application/json' }, body: '{}' })
-  .then(r => r.ok ? r.json() : null).then(n => { if (typeof n === 'number') document.getElementById('places').textContent = n; }).catch(() => {});
+// Free setup requests go straight to the Livry team. The key below is Supabase's public key, safe to show in a web page.
+document.getElementById('setupForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target, msg = document.getElementById('setupMsg'), btn = f.querySelector('button'), d = {};
+  ['name', 'yard', 'phone', 'email', 'horses', 'website'].forEach(function (k) { d[k] = f.elements[k].value.trim(); });
+  if (d.name.length < 2) { msg.textContent = 'Please add your name.'; return; }
+  if (!d.phone && !d.email) { msg.textContent = 'Please add a phone number or email so Kyle can reach you.'; return; }
+  btn.disabled = true; btn.textContent = 'Sending...';
+  fetch('https://suprcmvvvjtnqnmcfdvz.supabase.co/rest/v1/rpc/request_setup', { method: 'POST', headers: { apikey: 'sb_publishable_YUIXmttBwbqy0KLsFAPl4w_-jlbS8GF', 'Content-Type': 'application/json' }, body: JSON.stringify({ p: d }) })
+    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.message || 'Something went wrong'); }); })
+    .then(function () {
+      f.innerHTML = '<h3 style="color:#fff">Thanks, ' + d.name.split(' ')[0].replace(/[<>&"]/g, '') + '</h3><p>Kyle will be in touch soon, usually the same day. If you want to get a head start, have a look round the example yard.</p><a class="btn teal" href="app/?demo">Look round an example yard</a>';
+      try { if (localStorage.getItem('livry-consent') === 'yes' && window.fbq) window.fbq('track', 'Lead'); } catch (x) {}
+    })
+    .catch(function (x) { btn.disabled = false; btn.textContent = 'Set my yard up'; msg.textContent = x.message + '. Or email hello@ayrerp.co.uk.'; });
+});
 </script>
 <a class="getapp" id="getapp" href="app/?start"><span>Livry is free for every yard</span><span class="b">Get the app</span></a>
 <script>
