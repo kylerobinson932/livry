@@ -27,6 +27,7 @@
   });
 
   var css = '#lc{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:560px;margin:0 auto;background:#0b1f33;color:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.25);font:15px/1.5 Inter,system-ui,sans-serif}' +
+    '@media(max-width:820px){#lc{left:10px;right:10px;bottom:10px;padding:14px 16px;font-size:14px}#lc b{font-size:15px!important}#lc p{margin-bottom:10px!important}#lc button{padding:10px 12px!important;min-width:0!important}}' +
     '#lc b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;margin-bottom:4px}' +
     '#lc p{margin:0 0 14px;color:#c9d6e2}#lc a{color:#fff}' +
     '#lc .r{display:flex;gap:10px;flex-wrap:wrap}' +
@@ -38,7 +39,7 @@
     var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
     var d = document.createElement('div'); d.id = 'lc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies');
     d.innerHTML = '<b>Is it OK to use cookies?</b>' +
-      '<p>We would like to use Meta cookies to see which of our Facebook ads bring people to Livry. Nothing is set unless you say yes, and you can change your mind any time from the link at the bottom of the page. <a href="/privacy.html#cookies">More in our privacy notice</a></p>' +
+      '<p>Meta cookies show us which of our ads bring people to Livry. Nothing is set unless you say yes. <a href="/privacy.html#cookies">More</a></p>' +
       '<div class="r"><button class="n" type="button">No thanks</button><button class="y" type="button">Yes, that\'s fine</button></div>';
     d.querySelector('.y').onclick = function () { set('yes'); d.remove(); loadPixel(); };
     d.querySelector('.n').onclick = function () {

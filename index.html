@@ -43,7 +43,7 @@ header nav a{text-decoration:none;opacity:.85}header nav a:hover{opacity:1}
 .store small{font-family:Inter,sans-serif;font-weight:500;font-size:11.5px;opacity:.85}
 .store.soon{background:transparent;color:#c9d6e2;font-size:16px}
 .getapp{display:none}
-@media(max-width:820px){.getapp{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:6;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;background:var(--teal);color:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:600;font-size:15px;text-decoration:none}.getapp span.b{background:#fff;color:var(--navy);padding:8px 14px;border-radius:8px;white-space:nowrap}body{padding-bottom:76px}}
+@media(max-width:820px){.hero h1{font-size:44px}.hero p.lead{font-size:18px}.hero .ctas{margin-top:20px}.hero .ctas .btn{flex:1 1 100%;text-align:center}.askbtn{opacity:0;pointer-events:none;transition:opacity .2s}.askbtn.on{opacity:1;pointer-events:auto}.getapp{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:6;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;background:var(--teal);color:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:600;font-size:15px;text-decoration:none}.getapp span.b{background:#fff;color:var(--navy);padding:8px 14px;border-radius:8px;white-space:nowrap}body{padding-bottom:76px}}
 .shot{border-radius:12px;box-shadow:0 30px 60px rgba(0,0,0,.35);width:100%;display:block;border:1px solid rgba(255,255,255,.12)}
 .hero .pics{position:relative;margin-bottom:-40px}
 .quotes{background:#fff;padding:54px 0;border-bottom:1px solid var(--line)}
@@ -127,12 +127,13 @@ footer a{color:#fff}
   <div>
     <div class="free">Free for every yard, any size. No horse limit.</div>
     <h1>Your whole yard,<br><span>in one place.</span></h1>
-    <p class="lead">Livry brings your yard chat and private messages, your invoices and payments, and every livery and horse into one app, linked to Xero or Sage. See how the yard stands at a glance, and every extra ends up on the bill with nothing to chase.</p>
-    <div class="stores" id="get-app"><a class="store" data-os="ios" href="https://apps.apple.com/gb/app/livry-livery-yard-manager/id6844990325"><small>Download on the</small>App Store</a><span class="store soon" data-os="android"><small>Android app</small>Out this week</span></div>
+    <p class="lead">Yard chat and private messages, invoices and payments, and every livery and horse in one app. Every extra ends up on the bill, with nothing to chase.</p>
+
     <div class="ctas"><a class="btn teal" href="app/?start">Start your yard free</a><a class="btn line" href="app/?demo">Look round an example yard</a></div>
     <p class="small">Rather we did it? <a href="#setup" style="color:#fff;font-weight:600">Leave your number and Kyle will set your yard up for you, free.</a> Free for your liveries, staff, farrier and vet too.</p>
+    <div class="stores" id="get-app"><a class="store" data-os="ios" href="https://apps.apple.com/gb/app/livry-livery-yard-manager/id6844990325"><small>Download on the</small>App Store</a><span class="store soon" data-os="android"><small>Android app</small>Out this week</span></div>
   </div>
-  <div class="pics"><img class="shot" src="img/today.jpg" alt="The Livry daily board for a livery yard, with requests waiting, open issues and today's jobs"><img class="phone" src="img/phone.jpg" alt="Livry on a phone"></div>
+  <div class="pics"><img class="shot" src="img/today.jpg" srcset="img/today-half.jpg 960w, img/today.jpg 1920w" sizes="(max-width:820px) 100vw, 640px" alt="The Livry daily board for a livery yard, with requests waiting, open issues and today's jobs"><img class="phone" src="img/phone.jpg" srcset="img/phone-half.jpg 390w, img/phone.jpg 780w" sizes="(max-width:820px) 40vw, 240px" alt="Livry on a phone"></div>
 </div></div>
 
 <section class="quotes"><div class="wrap">
@@ -237,7 +238,7 @@ footer a{color:#fff}
   <div class="kicker">Questions</div>
   <h2>What yards ask us</h2>
   <div class="faq">
-    <details><summary>Is it really free? What's the catch?</summary><p>There's no catch and no trial that runs out. Free covers any number of horses and liveries, requests and private messages, the noticeboard, horse profiles, the diary and monthly invoices. We make our money when a yard wants the extras in Pro.</p></details>
+    <details><summary>Is it really free?</summary><p>Yes. No card, no trial that runs out and no horse limit. Free covers any number of horses and liveries, requests and private messages, the noticeboard, horse profiles, the diary and monthly invoices. The free plan has one manager login and shows the last 12 months on screen. We make our money when a yard wants the extras in Pro.</p></details>
     <details><summary>What do I get with Pro?</summary><p>Pro is &pound;19.99 plus VAT a month for the whole yard. It adds invoices in one tap, card payments and Direct Debit, the Xero and Sage link, the staff rota, stock, profit per horse, arena hire and the field map. No contract, and you can go back to free any time without losing anything.</p></details>
     <details><summary>Do my liveries have to pay anything?</summary><p>No. Liveries, staff, your farrier and your vet all use Livry free, on their phone or a computer.</p></details>
     <details><summary>Can you move my spreadsheet or list over?</summary><p>Yes. Send us your list, a spreadsheet or even a photo of the whiteboard and we'll set your yard up for you, free, usually within a day. <a href="#setup">Ask for free setup</a></p></details>
@@ -286,7 +287,7 @@ document.getElementById('setupForm').addEventListener('submit', function (e) {
     .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.message || 'Something went wrong'); }); })
     .then(function () {
       f.innerHTML = '<h3 style="color:#fff">Thanks, ' + d.name.split(' ')[0].replace(/[<>&"]/g, '') + '</h3><p>Kyle will be in touch soon, usually the same day. If you want to get a head start, have a look round the example yard.</p><a class="btn teal" href="app/?demo">Look round an example yard</a>';
-      try { if (localStorage.getItem('livry-consent') === 'yes' && window.fbq) window.fbq('track', 'Lead'); } catch (x) {}
+      try { if (localStorage.getItem('livry-consent') === 'yes' && window.fbq) window.fbq('track', 'SubmitApplication'); } catch (x) {}
     })
     .catch(function (x) { btn.disabled = false; btn.textContent = 'Set my yard up'; msg.textContent = x.message + '. Or email hello@ayrerp.co.uk.'; });
 });
@@ -297,6 +298,7 @@ document.getElementById('setupForm').addEventListener('submit', function (e) {
 (function(){var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua),g=document.getElementById('getapp'),st=document.querySelector('.stores');
 if(ios){g.href='https://apps.apple.com/gb/app/livry-livery-yard-manager/id6844990325';}else if(and){g.href='app/?start';g.querySelector('.b').textContent='Start free';var a=st.querySelector('[data-os=android]');st.insertBefore(a,st.firstChild);}})();
 </script>
+<script>addEventListener("scroll",function(){var a=document.querySelector(".askbtn");if(a)a.classList.toggle("on",scrollY>500)},{passive:true});</script>
 <script src="/consent.js"></script>
 <script>
 (function(){
