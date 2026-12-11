@@ -27,7 +27,9 @@ const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(
 const pad = n => String(n).padStart(2, '0'), today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const money = p => `£${(p / 100).toFixed(2)}`, longDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 const LEVELS = { beginner: 'Beginner', novice: 'Novice', intermediate: 'Intermediate', advanced: 'Advanced' };
-let info = null, auth = null, me = null, view = 'list', pick = null, riderId = null, typeFilter = '', email = '', msg = '';
+let info = null, auth = null, me = null, view = 'list', pick = null, riderId = null, typeFilter = '', email = '', msg = '', after = null, useCredit = '', vcode = '', vleft = null;
+const KINDS = { private: 'private lessons', shared: 'shared lessons', group: 'group lessons', hack: 'hacks' };
+const kindList = ks => ks.map(k => KINDS[k]).join(', ').replace(/, ([^,]*)$/, ' and $1');
 try { auth = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { auth = null; }
 const saveAuth = a => { auth = a; try { a ? localStorage.setItem(STORE, JSON.stringify(a)) : localStorage.removeItem(STORE); } catch (e) {} };
 async function call(action, body = {}) {
@@ -40,6 +42,7 @@ async function call(action, body = {}) {
 async function load() {
   const r = await fetch(`${SB}/rest/v1/rpc/public_school`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, from_day: today() }) });
   info = r.ok ? await r.json() : null;
+  if (info) { try { const x = await fetch(`${SB}/rest/v1/rpc/public_school_extras`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug }) }); info.extras = x.ok ? await x.json() : null; } catch (e) { info.extras = null; } }
   if (info && auth) { try { me = await call('me'); } catch (e) { me = null; } }
   draw();
 }
@@ -54,13 +57,33 @@ function listView() {
   const ls = info.lessons.filter(l => !typeFilter || l.type_id === typeFilter), days = [...new Set(ls.map(l => l.on_date))];
   const mine = me?.bookings || [];
   return head() + (q.get('paid') && q.get('paid') !== 'cancelled' ? `<div class="card"><b>You're booked.</b> Thanks, your payment went through. A confirmation email is on its way.</div>` : '')
+    + (q.get('bought') === 'pack' ? '<div class="card"><b>Thanks, your pack is bought.</b> It shows below once the payment clears, and a confirmation email is on its way. Pick "Use my pack" when you book.</div>' : '')
+    + (q.get('bought') === 'voucher' ? '<div class="card"><b>Thanks for buying a gift voucher.</b> The voucher code is on its way to your email.</div>' : '')
     + (q.get('paid') === 'cancelled' ? '<div class="card err">No payment was taken and the lesson wasn\'t booked. Pick it again to try once more.</div>' : '')
-    + (mine.length ? `<h2>Your lessons</h2><div class="card">${mine.map(b => `<div class="lesson"><div><b>${esc(b.lesson)}</b><div class="note">${longDay(b.on_date)}, ${esc(b.start)} to ${esc(b.end)} · ${esc(me.riders.find(r => r.id === b.rider_id)?.name || '')}${b.paid ? ' · paid' : b.price_pence ? ` · ${money(b.price_pence)} to pay at the school` : ''}</div></div>${b.can_cancel ? `<button class="btn ghost small" data-cancel="${b.id}">Cancel</button>` : '<span class="note">Too late to cancel online</span>'}</div>`).join('')}</div>` : '')
+    + (mine.length ? `<h2>Your lessons</h2><div class="card">${mine.map(b => `<div class="lesson"><div><b>${esc(b.lesson)}</b><div class="note">${longDay(b.on_date)}, ${esc(b.start)} to ${esc(b.end)} · ${esc(me.riders.find(r => r.id === b.rider_id)?.name || '')}${b.pack ? ' · on your pack' : b.paid ? ' · paid' : b.price_pence ? ` · ${money(b.price_pence)} to pay at the school` : ''}</div></div>${b.can_cancel ? `<button class="btn ghost small" data-cancel="${b.id}">Cancel</button>` : '<span class="note">Too late to cancel online</span>'}</div>`).join('')}</div>` : '')
     + (info.types.length > 1 ? `<h2>Lessons</h2><div class="chips"><button class="chip ${typeFilter ? '' : 'on'}" data-type="">All</button>${info.types.map(t => `<button class="chip ${typeFilter === t.id ? 'on' : ''}" data-type="${t.id}">${esc(t.name)}</button>`).join('')}</div>` : '<h2>Lessons</h2>')
     + (typeFilter ? (t => `<p class="note">${esc(t.details || '')} ${t.mins} minutes, ${money(t.price_pence)}${t.min_age ? `, age ${t.min_age} and over` : ''}${t.level ? `, for ${t.level} riders and up` : ''}.</p>`)(typeOf(typeFilter)) : '')
     + (days.length ? days.map(d => `<div class="card"><b>${longDay(d)}</b>${ls.filter(l => l.on_date === d).map(l => `<div class="lesson"><div><b>${esc(l.start)}</b> ${esc(typeOf(l.type_id).name)}<div class="note">${l.instructor ? `with ${esc(l.instructor)} · ` : ''}${l.price_pence ? money(l.price_pence) : 'Free'} · ${l.left > 0 ? `${l.left} ${l.left === 1 ? 'place' : 'places'} left` : 'Full'}</div></div><button class="btn small" data-book="${l.id}" ${l.left > 0 ? '' : 'disabled'}>${l.left > 0 ? 'Book' : 'Full'}</button></div>`).join('')}</div>`).join('')
       : '<div class="card note">No lessons with places in the next four weeks. Contact the school to ask about other times.</div>')
+    + extrasView()
     + `<p class="note">${info.school.cancel_hours ? `Cancel up to ${info.school.cancel_hours} hours before for a full refund.` : 'Cancel any time before the lesson for a full refund.'} ${info.school.phone ? `Questions? Call ${esc(info.school.phone)}.` : ''}</p>`;
+}
+function extrasView() {
+  const x = info.extras || {}, packs = x.packs || [], mine = me?.packs || [];
+  if (!packs.length && !x.vouchers && !mine.length) return '';
+  return `<h2>Lesson packs and gift vouchers</h2>`
+    + (mine.length ? `<div class="card"><b>Your packs</b>${mine.map(p => `<div class="lesson"><div><b>${esc(p.name)}</b><div class="note">${p.left} left · for ${kindList(p.kinds)}${p.expires_on ? ` · use by ${longDay(p.expires_on)}` : ''}</div></div></div>`).join('')}</div>` : '')
+    + (packs.length && info.school.cards ? `<div class="card">${packs.map(p => `<div class="lesson"><div><b>${esc(p.name)}</b><div class="note">${p.lessons} ${kindList(p.kinds)} for ${money(p.price_pence)}, use within ${p.months} months</div></div><button class="btn small" data-buypack="${p.id}">Buy</button></div>`).join('')}</div>` : '')
+    + (x.vouchers ? `<div class="card"><div class="lesson"><div><b>Gift vouchers</b><div class="note">From £10 to £500, for lessons, hacks and anything else the school offers. The code is emailed to you to pass on.</div></div><button class="btn small" data-go="voucher">Buy one</button></div></div>` : '');
+}
+function voucherView() {
+  return head() + `<form class="card" id="f"><h2 style="margin-top:0">Buy a gift voucher</h2>
+    <label for="v_amount">Amount (£)</label><input class="in" id="v_amount" type="number" min="10" max="500" step="1" value="50" required>
+    <label for="v_for">Who is it for?</label><input class="in" id="v_for" maxlength="80" placeholder="Their name">
+    <label for="v_from">From</label><input class="in" id="v_from" maxlength="80" placeholder="Your name">
+    <label for="v_msg">Message</label><input class="in" id="v_msg" maxlength="300" placeholder="Happy birthday">
+    <p class="note">You pay by card on the next page, straight to ${esc(info.school.name)}. The voucher code is emailed to ${esc(auth?.email || 'you')}, and lasts 12 months.</p>
+    <p class="err">${esc(msg)}</p><button class="btn" id="go">Buy and pay</button> <button type="button" class="btn ghost" data-go="list">Back</button></form>`;
 }
 function signinView() {
   const l = pick && lessonOf(pick);
@@ -98,28 +121,40 @@ function waiverView() {
     <label for="signed">${minor ? 'Your full name, as parent or guardian' : 'Your full name'}</label><input class="in" id="signed" required maxlength="80" autocomplete="name">
     <p class="err">${esc(msg)}</p><button class="btn" id="go">Sign</button> <button type="button" class="btn ghost" data-go="rider">Back</button></form>`;
 }
+function packsFor(l) { const t = typeOf(l.type_id); return (me?.packs || []).filter(p => p.kinds.includes(t.kind) && (!p.expires_on || p.expires_on >= l.on_date)); }
 function confirmView() {
-  const l = lessonOf(pick), t = typeOf(l.type_id), r = me.riders.find(x => x.id === riderId), card = info.school.cards && l.price_pence > 0;
+  const l = lessonOf(pick), t = typeOf(l.type_id), r = me.riders.find(x => x.id === riderId), ps = packsFor(l);
+  if (useCredit === '' && ps.length) useCredit = 'pack:' + ps[0].id;
+  const onPack = useCredit.startsWith('pack:'), due = onPack ? 0 : Math.max(0, l.price_pence - (vleft || 0)), card = info.school.cards && due > 0;
   return head() + `<div class="card"><h2 style="margin-top:0">Check and book</h2><p><b>${esc(t.name)}</b> for <b>${esc(r.name)}</b><br>${longDay(l.on_date)}, ${esc(l.start)} to ${esc(l.end)}${l.instructor ? `, with ${esc(l.instructor)}` : ''}</p>
-    <p>${l.price_pence ? money(l.price_pence) : 'Free'}${l.price_pence ? (card ? ', paid by card on the next page, straight to the school.' : ', paid at the school when you arrive.') : ''}</p>
+    ${l.price_pence ? `${ps.map(p => `<label class="tick"><input type="radio" name="pay" value="pack:${p.id}" ${useCredit === 'pack:' + p.id ? 'checked' : ''}> <span>Use my ${esc(p.name)}, ${p.left} left</span></label>`).join('')}${ps.length ? `<label class="tick"><input type="radio" name="pay" value="none" ${onPack ? '' : 'checked'}> <span>Pay for this one</span></label>` : ''}
+      ${onPack ? '' : `<div style="display:flex;gap:8px;align-items:end;margin-top:6px"><div style="flex:1"><label for="vcode">Gift voucher code</label><input class="in" id="vcode" maxlength="12" value="${esc(vcode)}" autocapitalize="characters" placeholder="If you have one"></div><button class="btn ghost small" id="vcheck" type="button" style="margin-bottom:2px">Use it</button></div>${vleft !== null ? `<p class="note">${money(vleft)} on the voucher${vleft >= l.price_pence ? ' covers this one.' : `. The other ${money(l.price_pence - vleft)} is ${info.school.cards ? 'paid by card' : 'paid at the school'}.`}</p>` : ''}`}` : ''}
+    <p>${onPack ? 'Nothing to pay, it comes off your pack.' : !l.price_pence ? 'Free' : due === 0 ? 'Nothing to pay, your voucher covers it.' : `${money(due)}${card ? ', paid by card on the next page, straight to the school.' : ', paid at the school when you arrive.'}`}</p>
     ${t.details ? `<p class="note">${esc(t.details)}</p>` : ''}<p class="note">Wear a riding hat to the current standard and boots with a small heel.</p>
     <p class="err">${esc(msg)}</p><button class="btn" id="go">${card ? 'Book and pay' : 'Book'}</button> <button class="btn ghost" data-go="rider">Back</button></div>`;
 }
 function doneView(d) {
   const l = lessonOf(pick);
-  return head() + `<div class="card"><h2 style="margin-top:0">You're booked</h2><p>${esc(typeOf(l.type_id).name)}, ${longDay(l.on_date)} at ${esc(l.start)}.</p><p>${d.pay_at_school ? `It's ${money(d.price_pence)}. Pay the school when you arrive.` : ''} A confirmation email is on its way.</p><button class="btn" data-go="list">Back to lessons</button></div>`;
+  return head() + `<div class="card"><h2 style="margin-top:0">You're booked</h2><p>${esc(typeOf(l.type_id).name)}, ${longDay(l.on_date)} at ${esc(l.start)}.</p><p>${d.pay_at_school ? `It's ${money(d.price_pence)}. Pay the school when you arrive.` : 'There\'s nothing more to pay.'} A confirmation email is on its way.</p><button class="btn" data-go="list">Back to lessons</button></div>`;
 }
 let done = null;
 function draw() {
   const app = $('app');
   if (!info) { app.innerHTML = '<h1>Booking page not found</h1><p class="sub">This school isn\'t taking bookings online. Contact the school directly.</p>'; return; }
-  app.innerHTML = view === 'signin' || view === 'code' ? signinView() : view === 'rider' ? riderView() : view === 'newrider' ? newRiderView() : view === 'waiver' ? waiverView() : view === 'confirm' ? confirmView() : view === 'done' ? doneView(done) : listView();
+  app.innerHTML = view === 'signin' || view === 'code' ? signinView() : view === 'rider' ? riderView() : view === 'newrider' ? newRiderView() : view === 'waiver' ? waiverView() : view === 'confirm' ? confirmView() : view === 'done' ? doneView(done) : view === 'voucher' ? voucherView() : listView();
   for (const b of app.querySelectorAll('[data-type]')) b.onclick = () => { typeFilter = b.dataset.type; draw(); };
   for (const b of app.querySelectorAll('[data-go]')) b.onclick = async e => { e.preventDefault(); msg = ''; const g = b.dataset.go;
     if (g === 'out') { saveAuth(null); me = null; view = 'list'; return draw(); }
     if (g === 'list') { pick = null; view = 'list'; if (auth) { try { me = await call('me'); } catch (x) {} } return draw(); }
+    if (g === 'voucher' && !auth) { after = 'voucher'; view = 'signin'; return draw(); }
     view = g; draw(); scrollTo(0, 0); };
-  for (const b of app.querySelectorAll('[data-book]')) b.onclick = () => { pick = b.dataset.book; msg = ''; view = auth && me ? 'rider' : 'signin'; draw(); scrollTo(0, 0); };
+  for (const b of app.querySelectorAll('[data-buypack]')) b.onclick = async () => {
+    if (!auth) { after = 'pack:' + b.dataset.buypack; view = 'signin'; draw(); return scrollTo(0, 0); }
+    b.disabled = true; try { const d = await call('buy_pack', { pack_id: b.dataset.buypack }); location.href = d.url; } catch (x) { b.disabled = false; alert_(x.message); } };
+  for (const x of app.querySelectorAll('[name=pay]')) x.onchange = () => { useCredit = x.value; vleft = null; draw(); };
+  const vc = $('vcheck'); if (vc) vc.onclick = async () => { vcode = $('vcode').value.trim(); msg = ''; vleft = null;
+    try { const d = await call('voucher', { code: vcode }); vleft = d.left_pence; } catch (x) { msg = x.message; } draw(); };
+  for (const b of app.querySelectorAll('[data-book]')) b.onclick = () => { pick = b.dataset.book; msg = ''; useCredit = ''; vcode = ''; vleft = null; view = auth && me ? 'rider' : 'signin'; draw(); scrollTo(0, 0); };
   for (const b of app.querySelectorAll('[data-cancel]')) b.onclick = async () => {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to cancel'; return; }
     b.disabled = true; try { const d = await call('cancel', { booking_id: b.dataset.cancel }); me = await call('me'); info = await (await fetch(`${SB}/rest/v1/rpc/public_school`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, from_day: today() }) })).json(); draw();
@@ -127,12 +162,15 @@ function draw() {
   const f = $('f'), go = $('go'), next = $('next');
   if (next) next.onclick = () => { const c = app.querySelector('[name=rider]:checked'); if (!c) { msg = 'Pick who is riding'; return draw(); } riderId = c.value; const r = me.riders.find(x => x.id === riderId); msg = ''; view = info.school.waiver && !r.signed ? 'waiver' : 'confirm'; draw(); scrollTo(0, 0); };
   if (view === 'confirm' && go) go.onclick = async () => { go.disabled = true; msg = '';
-    try { const d = await call('book', { rider_id: riderId, lesson_id: pick }); if (d.url) { location.href = d.url; return; } done = d; view = 'done'; me = await call('me'); draw(); }
+    try { const d = await call('book', { rider_id: riderId, lesson_id: pick, ...(useCredit.startsWith('pack:') ? { pack_id: useCredit.slice(5) } : vleft !== null && vcode ? { voucher: vcode } : {}) }); if (d.url) { location.href = d.url; return; } done = d; view = 'done'; me = await call('me'); draw(); }
     catch (x) { msg = x.message; draw(); } };
   if (f) f.onsubmit = async e => { e.preventDefault(); go.disabled = true; msg = '';
     try {
       if (view === 'signin') { email = $('email').value.trim().toLowerCase(); await call('code', { email }); view = 'code'; }
-      else if (view === 'code') { const d = await call('verify', { email, code: $('code').value.trim() }); saveAuth({ token: d.token, email: d.email }); me = await call('me'); view = pick ? 'rider' : 'list'; }
+      else if (view === 'code') { const d = await call('verify', { email, code: $('code').value.trim() }); saveAuth({ token: d.token, email: d.email }); me = await call('me');
+        if (after?.startsWith('pack:')) { const p = after.slice(5); after = null; const x = await call('buy_pack', { pack_id: p }); location.href = x.url; return; }
+        view = after === 'voucher' ? 'voucher' : pick ? 'rider' : 'list'; after = null; }
+      else if (view === 'voucher') { const d = await call('buy_voucher', { amount: $('v_amount').value, for_name: $('v_for').value, buyer_name: $('v_from').value, message: $('v_msg').value }); location.href = d.url; return; }
       else if (view === 'newrider') { const v = id => $(id).value;
         const d = await call('rider', { rider: { name: v('r_name'), born_on: v('r_born'), level: v('r_level'), weight_kg: v('r_weight'), height_cm: v('r_height'), phone: v('r_phone'), medical: v('r_medical'), emergency_name: v('r_ename'), emergency_phone: v('r_ephone'), guardian_name: v('r_guardian') } });
         me = await call('me'); riderId = d.id; view = pick ? 'rider' : 'list'; }
