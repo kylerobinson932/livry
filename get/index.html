@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get the Livry app</title>
+<meta name="description" content="Get Livry on your phone from the App Store or Google Play.">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1f33;--teal:#14a398;--ink:#14212e;--sub:#5b6b7b;--line:#e3e8ee;--bg:#f6f8fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:17px;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff}
+header .wrap{display:flex;align-items:center;height:64px}
+.wrap{max-width:560px;margin:0 auto;padding:0 22px;width:100%}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;font-size:21px}
+.brand img{width:34px;height:34px;border-radius:8px}
+main{flex:1;display:flex;align-items:center}
+.card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:14px;padding:32px 26px;margin:36px 0;text-align:center}
+.card img.mark{width:64px;height:64px;border-radius:14px;margin-bottom:16px}
+h1{font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;line-height:1.15;margin:0 0 10px}
+p{margin:0 0 22px;color:var(--sub)}
+.stores{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:24px}
+.stores a{display:block;line-height:0}
+.stores img{height:56px;width:auto}
+.web{display:inline-block;font-weight:600;color:var(--teal);text-decoration:none;font-size:16px;padding:6px 4px}
+.web:hover{text-decoration:underline}
+.note{font-size:14px;margin:18px 0 0}
+footer{font-size:13px;color:var(--sub);text-align:center;padding:0 0 24px}
+footer a{color:var(--sub)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="/"><img src="/img/mark.png" alt="">Livry</a></div></header>
+<main><div class="wrap"><div class="card">
+<img class="mark" src="/img/mark.png" alt="">
+<h1>Get the Livry app</h1>
+<p>We're opening the app store for you. If nothing happens, tap the button for your phone.</p>
+<div class="stores" id="stores">
+<a id="ios" data-os="ios" href="https://apps.apple.com/gb/app/livry-livery-yard-manager/id6844990325"><img src="/img/app-store-badge.png" alt="Download on the App Store"></a>
+<a id="android" data-os="android" href="https://play.google.com/store/apps/details?id=uk.co.livry.app"><img src="/img/google-play-badge.png" alt="Get it on Google Play"></a>
+</div>
+<a class="web" id="web" href="/app/?start">Use Livry in your browser</a>
+<p class="note">Free for every yard, with no limit on horses.</p>
+</div></div></main>
+<footer>Livry, made by AyrERP Ltd · <a href="/privacy.html">Privacy</a> · <a href="#" id="cookies">Cookie settings</a></footer>
+<script src="/consent.js"></script>
+<script>
+(function () {
+  var IOS = 'https://apps.apple.com/gb/app/livry-livery-yard-manager/id6844990325';
+  var PLAY = 'https://play.google.com/store/apps/details?id=uk.co.livry.app';
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(ua);
+  var q = location.search.replace(/^\?/, '');
+  var utm = [];
+  q.split('&').forEach(function (pair) {
+    if (/^utm_[^=]*=/i.test(pair)) utm.push(pair);
+  });
+  var play = PLAY + (utm.length ? '&referrer=' + encodeURIComponent(utm.join('&')) : '');
+  var web = '/app/?start' + (q ? '&' + q : '');
+  document.getElementById('ios').href = IOS;
+  document.getElementById('android').href = play;
+  document.getElementById('web').href = web;
+  if (android) { var s = document.getElementById('stores'); s.insertBefore(document.getElementById('android'), s.firstChild); }
+  var to = ios ? IOS : android ? play : 'https://livry.co.uk' + web;
+  var gone = false;
+  function go() { if (gone) return; gone = true; location.replace(to); }
+  var said = null;
+  try { said = localStorage.getItem('livry-consent'); } catch (e) {}
+  document.getElementById('cookies').onclick = function () { if (window.livryCookies) window.livryCookies(); return false; };
+  setTimeout(function () { if (!said && window.livryCookies) window.livryCookies(); }, 1500);
+  if (said !== 'yes') { go(); return; }
+  var waited = 0;
+  var t = setInterval(function () {
+    waited += 100;
+    if ((window.fbq && window.fbq.callMethod) || waited >= 1000) { clearInterval(t); setTimeout(go, 250); }
+  }, 100);
+})();
+</script>
+</body>
+</html>
