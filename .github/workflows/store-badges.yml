@@ -15,7 +15,7 @@ jobs:
           curl -fsSL https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg -o img/app-store-badge.svg
           rsvg-convert -h 120 img/app-store-badge.svg -o img/app-store-badge.png
           curl -fsSL https://play.google.com/intl/en_gb/badges/static/images/badges/en_badge_web_generic.png -o img/google-play-badge-raw.png
-          python3 -c "from PIL import Image; im=Image.open('img/google-play-badge-raw.png'); w,h=im.size; im.crop((int(w*0.045),int(h*0.13),int(w*0.955),int(h*0.87))).save('img/google-play-badge.png')"
+          pip install -q pillow && python3 -c "from PIL import Image; im=Image.open('img/google-play-badge-raw.png'); w,h=im.size; im.crop((int(w*0.045),int(h*0.13),int(w*0.955),int(h*0.87))).save('img/google-play-badge.png')"
           rm img/google-play-badge-raw.png
           file img/*badge*
       - name: Commit
