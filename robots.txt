@@ -34,5 +34,9 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /app/
+Disallow: /app-staging/
+Disallow: /admin-staging/
+Disallow: /book-staging/
+Disallow: /school-staging/
 
 Sitemap: https://livry.co.uk/sitemap.xml
