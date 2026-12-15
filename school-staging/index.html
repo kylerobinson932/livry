@@ -43,8 +43,8 @@ async function load() {
   const r = await fetch(`${SB}/rest/v1/rpc/public_school`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, from_day: today() }) });
   info = r.ok ? await r.json() : null;
   if (info) { try { const x = await fetch(`${SB}/rest/v1/rpc/public_school_extras`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug }) }); info.extras = x.ok ? await x.json() : null; } catch (e) { info.extras = null; } }
+  if (info && auth) { try { me = await call('me'); } catch (e) { me = null; } }
   if (info) brandIt(info.school.brand);
-  if (info && auth) { draw(); try { me = await call('me'); } catch (e) { me = null; } }
   if (info && view === 'gift' && q.get('gift') !== '1') { try { gift = await call('gift', { code: q.get('gift') }); } catch (e) { giftErr = e.message; } }
   if (info && auth && q.get('paid') === 'cancelled' && /^[0-9a-f-]{36}$/.test(q.get('b') || '')) { try { await call('drop', { booking_id: q.get('b') }); info = await fetchInfo(); } catch (e) {} }
   draw();
