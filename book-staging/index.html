@@ -27,7 +27,19 @@ const pad = n => String(n).padStart(2, '0'), mins = t => +t.slice(0, 2) * 60 + +
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const addDays = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const money = p => `£${(p / 100).toFixed(2)}`;
-let day = today(), info = null, pick = null;
+let day = today(), info = null, pick = null, paidState = '';
+async function arenaCall(body) {
+  const r = await fetch(`${SB}/functions/v1/book-arena`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'That didn\'t work');
+  return d;
+}
+async function checkPaid(id, n) {
+  let st = 'waiting';
+  try { st = (await arenaCall({ check_paid: id })).status; } catch (e) { st = 'waiting'; }
+  if (st === 'waiting' && n < 10) { setTimeout(() => checkPaid(id, n + 1), 3000); return; }
+  paidState = st === 'waiting' ? 'problem' : st; draw();
+}
 async function load() {
   const r = await fetch(`${SB}/rest/v1/rpc/public_arena`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, day }) });
   info = r.ok ? await r.json() : null; pick = null; if (info) brandIt(info.arena.brand); draw();
@@ -40,14 +52,17 @@ function brandIt(b) {
 }
 function draw() {
   const app = $('app');
-  if (q.get('paid') && q.get('paid') !== 'cancelled') { app.innerHTML = `<h1>You're booked</h1><div class="card"><p>Thanks, your payment went through and the yard has your booking. A confirmation email is on its way.</p><a class="btn" href="?a=${esc(slug)}">Book another time</a></div>`; return; }
+  if (q.get('paid') && q.get('paid') !== 'cancelled') { app.innerHTML = paidState === 'booked' ? `<h1>You're booked</h1><div class="card"><p>Thanks, your payment went through and the yard has your booking. A confirmation email is on its way.</p><a class="btn" href="?a=${esc(slug)}">Book another time</a></div>`
+    : paidState === 'not_booked' ? `<h1>Not booked</h1><div class="card"><p class="err">The payment didn't go through, so the time isn't booked.</p><a class="btn" href="?a=${esc(slug)}">Pick a time</a></div>`
+    : paidState === 'problem' ? `<h1>Payment received</h1><div class="card"><p class="err">We've had your payment but couldn't confirm the booking. The yard has been told and will be in touch.</p></div>`
+    : `<h1>Payment received</h1><div class="card"><p>Confirming your booking… This usually takes a few seconds.</p></div>`; return; }
   if (!info) { app.innerHTML = '<h1>Booking page not found</h1><p class="sub">This arena isn\'t taking bookings online. Contact the yard directly.</p>'; return; }
   const a = info.arena, taken = info.taken || [], now = new Date(), nowHM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const slots = []; for (let m = mins(a.opens); m + a.slot_mins <= mins(a.closes); m += a.slot_mins) { const s = hm(m), e = hm(m + a.slot_mins); slots.push({ s, busy: taken.some(t => t.start < e && s < t.end) || (day === today() && s <= nowHM) }); }
   const lengths = []; for (let n = a.slot_mins; n <= a.max_mins; n += a.slot_mins) lengths.push(n);
   const fits = n => pick && mins(pick) + n <= mins(a.closes) && !taken.some(t => t.start < hm(mins(pick) + n) && pick < t.end);
   app.innerHTML = `${logoSrc(a.logo) ? `<img class="logo" src="${logoSrc(a.logo)}" alt="${esc(a.yard)}">` : ''}<h1>Book ${esc(a.name)}</h1><p class="sub">${esc(a.yard)} · ${a.price_pence ? `${money(a.price_pence)} for ${a.slot_mins} minutes` : 'Free to book'} · open ${esc(a.opens)} to ${esc(a.closes)}</p>
-    ${q.get('paid') === 'cancelled' ? '<div class="card err">No payment was taken and the time wasn\'t booked. Pick a time to try again.</div>' : ''}
+    ${q.get('paid') === 'cancelled' ? '<div class="card err">No payment was taken and the time wasn\'t booked. The time has been let go, so you can pick it again.</div>' : ''}
     <div class="card"><div class="days"><button class="btn ghost" id="prev" ${day <= today() ? 'disabled' : ''} aria-label="Previous day">‹</button><input class="in" type="date" id="day" value="${day}" min="${today()}" max="${addDays(today(), 60)}" aria-label="Day"><button class="btn ghost" id="next" ${day >= addDays(today(), 60) ? 'disabled' : ''} aria-label="Next day">›</button></div>
       <div class="slots">${slots.map(x => `<button class="slot ${pick === x.s ? 'on' : ''}" data-s="${x.s}" ${x.busy ? 'disabled' : ''}>${x.s}</button>`).join('') || '<p class="note">No times this day.</p>'}</div></div>
     ${pick ? `<form class="card" id="f"><p><b>${new Date(day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</b> from <b>${pick}</b></p>
@@ -81,6 +96,10 @@ async function confirmLink() {
     : `<h1>That link didn't work</h1><div class="card"><p class="err">${esc(d.error || 'Check your connection and try again.')}</p><a class="btn" href="?a=${esc(slug)}">Book a time</a></div>`;
 }
 if (q.get('confirm') && q.get('b')) confirmLink();
-else if (!/^[a-z0-9-]{4,40}$/.test(slug)) { info = null; draw(); } else load().catch(() => { $('app').innerHTML = '<p class="err">The booking page couldn\'t load. Check your connection and try again.</p>'; });
+else if (!/^[a-z0-9-]{4,40}$/.test(slug)) { info = null; draw(); } else (async () => {
+  if (q.get('paid') === 'cancelled' && /^[0-9a-f-]{36}$/.test(q.get('b') || '')) { try { await arenaCall({ drop: q.get('b') }); } catch (e) {} }
+  if (/^[0-9a-f-]{36}$/.test(q.get('paid') || '')) checkPaid(q.get('paid'), 0);
+  return load();
+})().catch(() => { $('app').innerHTML = '<p class="err">The booking page couldn\'t load. Check your connection and try again.</p>'; });
 </script>
 </body></html>
