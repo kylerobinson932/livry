@@ -11,7 +11,7 @@ main{max-width:640px;margin:0 auto;padding:24px 18px 60px}h1{font-size:24px;marg
 label{display:block;margin:10px 0 4px;font-size:14px;font-weight:600}label.tick{display:flex;gap:8px;align-items:flex-start;font-weight:400}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn{font:inherit;font-weight:600;padding:11px 16px;border:0;border-radius:10px;background:var(--teal);color:#fff;cursor:pointer}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.small{padding:7px 12px;font-size:14px}
-.btn[disabled]{opacity:.5;cursor:default}.note{color:var(--sub);font-size:14px}.err{color:var(--red)}.logo{max-height:56px;max-width:180px}
+.btn[disabled]{opacity:.5;cursor:default}.note{color:var(--sub);font-size:14px}.err{color:var(--red)}.logo{max-height:56px;max-width:180px;display:block;margin-bottom:6px}.contact{font-size:14px;color:var(--sub);margin:-6px 0 14px}.contact a{color:var(--teal)}.off{opacity:.55}.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;background:#fdecea;color:var(--red);margin-left:4px}.gift{border:2px solid var(--teal);border-radius:18px;padding:28px;text-align:center;background:#fff}.gift .big{font-size:34px;font-weight:700;margin:6px 0}.gift .code{font:600 24px/1.2 ui-monospace,Menlo,monospace;letter-spacing:3px;border:1px dashed var(--line);border-radius:10px;padding:10px;margin:14px auto;max-width:280px}@media print{footer,.noprint{display:none!important}body{background:#fff}main{padding:0}}
 .lesson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.lesson:first-of-type{border-top:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chip{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;cursor:pointer}.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 .waiver{white-space:pre-wrap;max-height:260px;overflow:auto;background:var(--bg);border-radius:10px;padding:12px;font-size:14px}
@@ -25,9 +25,9 @@ const SB = 'https://vxnnvyhhcaqoakbeuphp.supabase.co', KEY = 'sb_publishable_9LY
 const q = new URLSearchParams(location.search), slug = (q.get('s') || '').toLowerCase(), STORE = 'livry-school-' + slug;
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0'), today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-const money = p => `£${(p / 100).toFixed(2)}`, longDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const money = p => `£${(p / 100).toFixed(2)}`, longDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', ...(String(d).slice(0, 4) !== String(new Date().getFullYear()) ? { year: 'numeric' } : {}) });
 const LEVELS = { beginner: 'Beginner', novice: 'Novice', intermediate: 'Intermediate', advanced: 'Advanced' };
-let info = null, auth = null, me = null, view = 'list', pick = null, riderId = null, typeFilter = '', email = '', msg = '', after = null, useCredit = '', vcode = '', vleft = null;
+let confirmState = '', gift = null, giftErr = '', packPick = null, info = null, auth = null, me = null, view = q.get('gift') ? 'gift' : 'list', pick = null, riderId = null, typeFilter = '', email = '', msg = '', after = null, useCredit = '', vcode = '', vleft = null;
 const KINDS = { private: 'private lessons', shared: 'shared lessons', group: 'group lessons', hack: 'hacks' };
 const kindList = ks => ks.map(k => KINDS[k]).join(', ').replace(/, ([^,]*)$/, ' and $1');
 try { auth = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { auth = null; }
@@ -44,29 +44,90 @@ async function load() {
   info = r.ok ? await r.json() : null;
   if (info) { try { const x = await fetch(`${SB}/rest/v1/rpc/public_school_extras`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug }) }); info.extras = x.ok ? await x.json() : null; } catch (e) { info.extras = null; } }
   if (info && auth) { try { me = await call('me'); } catch (e) { me = null; } }
+  if (info) brandIt(info.school.brand);
+  if (info && view === 'gift' && q.get('gift') !== '1') { try { gift = await call('gift', { code: q.get('gift') }); } catch (e) { giftErr = e.message; } }
+  if (info && auth && q.get('paid') === 'cancelled' && /^[0-9a-f-]{36}$/.test(q.get('b') || '')) { try { await call('drop', { booking_id: q.get('b') }); info = await fetchInfo(); } catch (e) {} }
   draw();
+  if (info && auth && /^[0-9a-f-]{36}$/.test(q.get('paid') || '')) confirmPaid(q.get('paid'), 0);
 }
+async function fetchInfo() {
+  const r = await fetch(`${SB}/rest/v1/rpc/public_school`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, from_day: today() }) });
+  const i = r.ok ? await r.json() : null;
+  if (i) i.extras = info?.extras || null;
+  return i || info;
+}
+async function confirmPaid(id, n) {
+  confirmState = 'checking'; draw();
+  let st = 'waiting';
+  try { st = (await call('confirm', { booking_id: id })).status; } catch (e) { st = 'waiting'; }
+  if (st === 'booked') { confirmState = 'booked'; try { me = await call('me'); info = await fetchInfo(); } catch (e) {} return draw(); }
+  if (st === 'waiting' && n < 10) { setTimeout(() => confirmPaid(id, n + 1), 3000); return; }
+  confirmState = st === 'not_booked' ? 'not_booked' : 'problem'; draw();
+}
+function brandIt(b) {
+  if (!b || !/^#[0-9a-f]{6}$/i.test(b.primary || '')) return;
+  const v = [1, 3, 5].map(i => parseInt(b.primary.slice(i, i + 2), 16)), l = (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]) / 255;
+  const c = l > 0.45 ? '#' + v.map(x => Math.round(x * 0.55).toString(16).padStart(2, '0')).join('') : b.primary;
+  document.documentElement.style.setProperty('--teal', c);
+}
+const logoSrc = s => /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s || '') ? s : '';
 const lessonOf = id => info.lessons.find(l => l.id === id), typeOf = id => info.types.find(t => t.id === id) || { name: 'Lesson' };
 const age = born => { if (!born) return null; const [y, m, d] = born.split('-').map(Number), n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0); };
 function head() {
   const s = info.school;
-  return `${s.logo ? `<img class="logo" src="${SB}/storage/v1/object/public/yard-logos/${esc(s.logo)}" alt="">` : ''}<h1>${esc(s.name)}</h1><p class="sub">${esc(s.intro || 'Book a riding lesson.')}</p>
+  const contact = [s.address && esc(s.address), s.phone && `<a href="tel:${esc(s.phone.replace(/[^0-9+]/g, ''))}">${esc(s.phone)}</a>`, s.email && `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`].filter(Boolean);
+  return `${logoSrc(s.logo) ? `<img class="logo" src="${logoSrc(s.logo)}" alt="${esc(s.name)}">` : ''}<h1>${esc(s.name)}</h1><p class="sub">${esc(s.intro || 'Book a riding lesson.')}</p>${contact.length ? `<p class="contact">${contact.join(' · ')}${s.address ? ` · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}">Map</a>` : ''}</p>` : ''}
     <div class="top card" style="padding:10px 14px">${auth ? `<span>Signed in as ${esc(auth.email)}</span><button class="linkish" data-go="out">Sign out</button>` : `<span>Booked before? Sign in to see your lessons.</span><button class="linkish" data-go="signin">Sign in</button>`}</div>`;
 }
 function listView() {
   const ls = info.lessons.filter(l => !typeFilter || l.type_id === typeFilter), days = [...new Set(ls.map(l => l.on_date))];
   const mine = me?.bookings || [];
-  return head() + (q.get('paid') && q.get('paid') !== 'cancelled' ? `<div class="card"><b>You're booked.</b> Thanks, your payment went through. A confirmation email is on its way.</div>` : '')
+  return head() + (q.get('paid') && q.get('paid') !== 'cancelled' ? (confirmState === 'booked' ? `<div class="card"><b>You're booked.</b> Thanks, your payment went through. A confirmation email is on its way.</div>`
+      : confirmState === 'not_booked' ? `<div class="card err">The payment didn't go through, so the lesson isn't booked. Pick it again to try once more.</div>`
+      : confirmState === 'problem' ? `<div class="card err">We've had your payment but couldn't confirm the place. ${esc(info.school.name)} has been told and will be in touch${info.school.phone ? `, or call ${esc(info.school.phone)}` : ''}.</div>`
+      : `<div class="card"><b>Payment received, confirming your place…</b> This usually takes a few seconds.</div>`) : '')
     + (q.get('bought') === 'pack' ? '<div class="card"><b>Thanks, your pack is bought.</b> It shows below once the payment clears, and a confirmation email is on its way. Pick "Use my pack" when you book.</div>' : '')
     + (q.get('bought') === 'voucher' ? '<div class="card"><b>Thanks for buying a gift voucher.</b> The voucher code is on its way to your email.</div>' : '')
-    + (q.get('paid') === 'cancelled' ? '<div class="card err">No payment was taken and the lesson wasn\'t booked. Pick it again to try once more.</div>' : '')
+    + (q.get('paid') === 'cancelled' ? '<div class="card err">No payment was taken and the lesson wasn\'t booked. The place has been let go, so you can pick it again to try once more.</div>' : '')
     + (mine.length ? `<h2>Your lessons</h2><div class="card">${mine.map(b => `<div class="lesson"><div><b>${esc(b.lesson)}</b><div class="note">${longDay(b.on_date)}, ${esc(b.start)} to ${esc(b.end)} · ${esc(me.riders.find(r => r.id === b.rider_id)?.name || '')}${b.pack ? ' · on your pack' : b.paid ? ' · paid' : b.price_pence ? ` · ${money(b.price_pence)} to pay at the school` : ''}</div></div>${b.can_cancel ? `<button class="btn ghost small" data-cancel="${b.id}">Cancel</button>` : '<span class="note">Too late to cancel online</span>'}</div>`).join('')}</div>` : '')
     + (info.types.length > 1 ? `<h2>Lessons</h2><div class="chips"><button class="chip ${typeFilter ? '' : 'on'}" data-type="">All</button>${info.types.map(t => `<button class="chip ${typeFilter === t.id ? 'on' : ''}" data-type="${t.id}">${esc(t.name)}</button>`).join('')}</div>` : '<h2>Lessons</h2>')
     + (typeFilter ? (t => `<p class="note">${esc(t.details || '')} ${t.mins} minutes, ${money(t.price_pence)}${t.min_age ? `, age ${t.min_age} and over` : ''}${t.level ? `, for ${t.level} riders and up` : ''}.</p>`)(typeOf(typeFilter)) : '')
-    + (days.length ? days.map(d => `<div class="card"><b>${longDay(d)}</b>${ls.filter(l => l.on_date === d).map(l => `<div class="lesson"><div><b>${esc(l.start)}</b> ${esc(typeOf(l.type_id).name)}<div class="note">${l.instructor ? `with ${esc(l.instructor)} · ` : ''}${l.price_pence ? money(l.price_pence) : 'Free'} · ${l.left > 0 ? `${l.left} ${l.left === 1 ? 'place' : 'places'} left` : 'Full'}</div></div><button class="btn small" data-book="${l.id}" ${l.left > 0 ? '' : 'disabled'}>${l.left > 0 ? 'Book' : 'Full'}</button></div>`).join('')}</div>`).join('')
+    + (days.length ? days.map(d => `<div class="card"><b>${longDay(d)}</b>${ls.filter(l => l.on_date === d).map(l => `<div class="lesson"><div><b>${esc(l.start)}</b> ${esc(typeOf(l.type_id).name)}<div class="note">${lessonFacts(typeOf(l.type_id))}</div><div class="note">${l.instructor ? `with ${esc(l.instructor)} · ` : ''}${l.price_pence ? money(l.price_pence) : 'Free'} · ${l.left > 0 ? `${l.left} ${l.left === 1 ? 'place' : 'places'} left` : 'Full'}</div></div><button class="btn small" data-book="${l.id}" ${l.left > 0 ? '' : 'disabled'}>${l.left > 0 ? 'Book' : 'Full'}</button></div>`).join('')}</div>`).join('')
       : '<div class="card note">No lessons with places in the next four weeks. Contact the school to ask about other times.</div>')
     + extrasView()
     + `<p class="note">${info.school.cancel_hours ? `Cancel up to ${info.school.cancel_hours} hours before for a full refund.` : 'Cancel any time before the lesson for a full refund.'} ${info.school.phone ? `Questions? Call ${esc(info.school.phone)}.` : ''}</p>`;
+}
+const LV = { beginner: 'all levels', novice: 'novice and up', intermediate: 'intermediate and up', advanced: 'advanced riders' };
+const lessonFacts = t => [t.mins ? `${t.mins} min` : '', t.min_age ? `age ${t.min_age}+` : '', LV[t.level] || (t.level ? '' : 'all levels')].filter(Boolean).join(' · ');
+function fit(r, l) {
+  const t = typeOf(l.type_id), a = age(r.born_on), ORDER = ['beginner', 'novice', 'intermediate', 'advanced'];
+  if (t.min_age && a !== null && a < t.min_age) return `Too young, this is for age ${t.min_age} and over`;
+  if (t.level && ORDER.indexOf(r.level) < ORDER.indexOf(t.level) - 1) return `This is for ${t.level} riders and up`;
+  const mine = (me?.bookings || []).filter(b => b.rider_id === r.id);
+  if (mine.some(b => b.lesson_id === l.id && b.status === 'booked')) return 'Already booked on this lesson';
+  const c = mine.find(b => b.lesson_id !== l.id && b.on_date === l.on_date && b.start < l.end && b.end > l.start);
+  if (c) return `Already riding ${String(c.start).slice(0, 5)} to ${String(c.end).slice(0, 5)} that day`;
+  return '';
+}
+function giftView() {
+  if (!gift) return head() + `<form class="card" id="f"><h2 style="margin-top:0">Check a gift voucher</h2><label for="g_code">Voucher code</label><input class="in" id="g_code" maxlength="12" autocapitalize="characters" value="${esc(['1', null].includes(q.get('gift')) ? '' : q.get('gift'))}" required><p class="err">${esc(giftErr)}</p><button class="btn" id="go">Check it</button> <button type="button" class="btn ghost" data-go="list">Back</button></form>`;
+  const s = info.school;
+  return `<div class="gift">${logoSrc(s.logo) ? `<img class="logo" style="margin:0 auto 10px" src="${logoSrc(s.logo)}" alt="">` : ''}<div class="note">Gift voucher</div><h1>${esc(s.name)}</h1>
+    ${gift.for_name ? `<p>For <b>${esc(gift.for_name)}</b></p>` : ''}<div class="big">${money(gift.value_pence)}</div>
+    ${gift.message ? `<p>“${esc(gift.message)}”</p>` : ''}${gift.from_name ? `<p class="note">From ${esc(gift.from_name)}</p>` : ''}
+    <div class="code">${esc(gift.code)}</div>
+    <p class="note">${gift.expired ? 'This voucher has run out.' : gift.left_pence < gift.value_pence ? `${money(gift.left_pence)} left to spend.` : 'For lessons and hacks.'}${gift.expires_on && !gift.expired ? ` Use by ${longDay(gift.expires_on)}.` : ''} Book at ${esc(location.host + location.pathname)}?s=${esc(slug)} and enter the code.</p>
+    ${s.phone || s.address ? `<p class="note">${[s.address, s.phone].filter(Boolean).map(esc).join(' · ')}</p>` : ''}</div>
+    <div class="noprint" style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn" id="print">Print</button><button class="btn ghost" data-go="list">Book a lesson</button></div>`;
+}
+function packView() {
+  const p = (info.extras?.packs || []).find(x => x.id === packPick);
+  if (!p) return listView();
+  const until = new Date(); until.setMonth(until.getMonth() + p.months);
+  return head() + `<div class="card"><h2 style="margin-top:0">Check and buy</h2><p><b>${esc(p.name)}</b>, ${money(p.price_pence)}</p>
+    <p>${p.lessons} ${kindList(p.kinds)}${p.price_pence && p.lessons ? `, ${money(Math.round(p.price_pence / p.lessons))} a lesson` : ''}. Use them by ${longDay(`${until.getFullYear()}-${pad(until.getMonth() + 1)}-${pad(until.getDate())}`)}.</p>
+    <p class="note">Anyone you book for with ${esc(auth?.email || 'your email')} can use it. When you book, pick "Use my pack" and there's nothing more to pay.</p>
+    <p class="err">${esc(msg)}</p><button class="btn" id="go">Buy and pay</button> <button class="btn ghost" data-go="list">Back</button></div>`;
 }
 function extrasView() {
   const x = info.extras || {}, packs = x.packs || [], mine = me?.packs || [];
@@ -74,7 +135,7 @@ function extrasView() {
   return `<h2>Lesson packs and gift vouchers</h2>`
     + (mine.length ? `<div class="card"><b>Your packs</b>${mine.map(p => `<div class="lesson"><div><b>${esc(p.name)}</b><div class="note">${p.left} left · for ${kindList(p.kinds)}${p.expires_on ? ` · use by ${longDay(p.expires_on)}` : ''}</div></div></div>`).join('')}</div>` : '')
     + (packs.length && info.school.cards ? `<div class="card">${packs.map(p => `<div class="lesson"><div><b>${esc(p.name)}</b><div class="note">${p.lessons} ${kindList(p.kinds)} for ${money(p.price_pence)}, use within ${p.months} months</div></div><button class="btn small" data-buypack="${p.id}">Buy</button></div>`).join('')}</div>` : '')
-    + (x.vouchers ? `<div class="card"><div class="lesson"><div><b>Gift vouchers</b><div class="note">From £10 to £500, for lessons, hacks and anything else the school offers. The code is emailed to you to pass on.</div></div><button class="btn small" data-go="voucher">Buy one</button></div></div>` : '');
+    + (x.vouchers ? `<div class="card"><div class="lesson"><div><b>Gift vouchers</b><div class="note">From £10 to £500, for lessons, hacks and anything else the school offers. You get a voucher to print or forward, and the code by email.</div></div><button class="btn small" data-go="voucher">Buy one</button></div><div class="lesson"><div class="note">Got a voucher? Check what's left on it.</div><button class="btn ghost small" data-go="gift">Check a voucher</button></div></div>` : '');
 }
 function voucherView() {
   return head() + `<form class="card" id="f"><h2 style="margin-top:0">Buy a gift voucher</h2>
@@ -96,7 +157,8 @@ function signinView() {
 function riderView() {
   const l = lessonOf(pick), t = typeOf(l.type_id);
   return head() + `<div class="card"><p>Booking <b>${esc(t.name)}</b>, ${longDay(l.on_date)} at ${esc(l.start)}${l.price_pence ? `, ${money(l.price_pence)}` : ''}.</p><h2 style="margin-top:6px">Who is riding?</h2>
-    ${me.riders.map(r => `<label class="tick"><input type="radio" name="rider" value="${r.id}" ${riderId === r.id ? 'checked' : ''}> <span><b>${esc(r.name)}</b><br><span class="note">${age(r.born_on) ?? ''} · ${LEVELS[r.level] || ''}${info.school.waiver && !r.signed ? ' · waiver to sign' : ''}</span></span></label>`).join('') || '<p class="note">Add the rider\'s details first.</p>'}
+    <p class="note">${lessonFacts(t)}</p>
+    ${me.riders.map(r => { const why = fit(r, l); return `<label class="tick ${why ? 'off' : ''}"><input type="radio" name="rider" value="${r.id}" ${riderId === r.id && !why ? 'checked' : ''} ${why ? 'disabled' : ''}> <span><b>${esc(r.name)}</b>${why ? `<span class="tag">${esc(why)}</span>` : ''}<br><span class="note">${age(r.born_on) ?? ''} · ${LEVELS[r.level] || ''}${info.school.waiver && !r.signed ? ' · waiver to sign' : ''}</span></span></label>`; }).join('') || '<p class="note">Add the rider\'s details first.</p>'}
     <p class="err">${esc(msg)}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${me.riders.length ? '<button class="btn" id="next">Next</button>' : ''}<button class="btn ghost" data-go="newrider">Add a rider</button><button class="btn ghost" data-go="list">Back</button></div></div>`;
 }
 function newRiderView() {
@@ -128,48 +190,60 @@ function confirmView() {
   const onPack = useCredit.startsWith('pack:'), due = onPack ? 0 : Math.max(0, l.price_pence - (vleft || 0)), card = info.school.cards && due > 0;
   return head() + `<div class="card"><h2 style="margin-top:0">Check and book</h2><p><b>${esc(t.name)}</b> for <b>${esc(r.name)}</b><br>${longDay(l.on_date)}, ${esc(l.start)} to ${esc(l.end)}${l.instructor ? `, with ${esc(l.instructor)}` : ''}</p>
     ${l.price_pence ? `${ps.map(p => `<label class="tick"><input type="radio" name="pay" value="pack:${p.id}" ${useCredit === 'pack:' + p.id ? 'checked' : ''}> <span>Use my ${esc(p.name)}, ${p.left} left</span></label>`).join('')}${ps.length ? `<label class="tick"><input type="radio" name="pay" value="none" ${onPack ? '' : 'checked'}> <span>Pay for this one</span></label>` : ''}
-      ${onPack ? '' : `<div style="display:flex;gap:8px;align-items:end;margin-top:6px"><div style="flex:1"><label for="vcode">Gift voucher code</label><input class="in" id="vcode" maxlength="12" value="${esc(vcode)}" autocapitalize="characters" placeholder="If you have one"></div><button class="btn ghost small" id="vcheck" type="button" style="margin-bottom:2px">Use it</button></div>${vleft !== null ? `<p class="note">${money(vleft)} on the voucher${vleft >= l.price_pence ? ' covers this one.' : `. The other ${money(l.price_pence - vleft)} is ${info.school.cards ? 'paid by card' : 'paid at the school'}.`}</p>` : ''}`}` : ''}
+      ${onPack ? '<p class="note">Got a gift voucher? Pick "Pay for this one" to use it.</p>' : `<div style="display:flex;gap:8px;align-items:end;margin-top:6px"><div style="flex:1"><label for="vcode">Gift voucher code</label><input class="in" id="vcode" maxlength="12" value="${esc(vcode)}" autocapitalize="characters" placeholder="If you have one"></div><button class="btn ghost small" id="vcheck" type="button" style="margin-bottom:2px">Use it</button></div>${vleft !== null ? `<p class="note">${money(vleft)} on the voucher${vleft >= l.price_pence ? ' covers this one.' : `. The other ${money(l.price_pence - vleft)} is ${info.school.cards ? 'paid by card' : 'paid at the school'}.`}</p>` : ''}`}` : ''}
     <p>${onPack ? 'Nothing to pay, it comes off your pack.' : !l.price_pence ? 'Free' : due === 0 ? 'Nothing to pay, your voucher covers it.' : `${money(due)}${card ? ', paid by card on the next page, straight to the school.' : ', paid at the school when you arrive.'}`}</p>
-    ${t.details ? `<p class="note">${esc(t.details)}</p>` : ''}<p class="note">Wear a riding hat to the current standard and boots with a small heel.</p>
+    ${t.details ? `<p class="note">${esc(t.details)}</p>` : ''}<p class="note">Riding hats must be to the current safety standard. Wear boots with a small heel.</p>
     <p class="err">${esc(msg)}</p><button class="btn" id="go">${card ? 'Book and pay' : 'Book'}</button> <button class="btn ghost" data-go="rider">Back</button></div>`;
 }
 function doneView(d) {
   const l = lessonOf(pick);
-  return head() + `<div class="card"><h2 style="margin-top:0">You're booked</h2><p>${esc(typeOf(l.type_id).name)}, ${longDay(l.on_date)} at ${esc(l.start)}.</p><p>${d.pay_at_school ? `It's ${money(d.price_pence)}. Pay the school when you arrive.` : 'There\'s nothing more to pay.'} A confirmation email is on its way.</p><button class="btn" data-go="list">Back to lessons</button></div>`;
+  return head() + `<div class="card"><h2 style="margin-top:0">You're booked</h2><p>${esc(typeOf(l.type_id).name)}, ${longDay(l.on_date)} at ${esc(l.start)}.</p><p>${d.pay_at_school ? `It's ${money(d.price_pence)}. Pay the school when you arrive.` : 'There\'s nothing more to pay.'} A confirmation email is on its way.</p>${d.voucher_used_pence ? `<p>${money(d.voucher_used_pence)} came off your voucher. ${d.voucher_left_pence ? `${money(d.voucher_left_pence)} is left on it.` : 'It\'s now used up.'}</p>` : ''}<button class="btn" data-go="list">Back to lessons</button></div>`;
 }
 let done = null;
 function draw() {
   const app = $('app');
   if (!info) { app.innerHTML = '<h1>Booking page not found</h1><p class="sub">This school isn\'t taking bookings online. Contact the school directly.</p>'; return; }
-  app.innerHTML = view === 'signin' || view === 'code' ? signinView() : view === 'rider' ? riderView() : view === 'newrider' ? newRiderView() : view === 'waiver' ? waiverView() : view === 'confirm' ? confirmView() : view === 'done' ? doneView(done) : view === 'voucher' ? voucherView() : listView();
+  app.innerHTML = view === 'signin' || view === 'code' ? signinView() : view === 'rider' ? riderView() : view === 'newrider' ? newRiderView() : view === 'waiver' ? waiverView() : view === 'confirm' ? confirmView() : view === 'done' ? doneView(done) : view === 'voucher' ? voucherView() : view === 'gift' ? giftView() : view === 'pack' ? packView() : listView();
+  const pr = $('print'); if (pr) pr.onclick = () => print();
   for (const b of app.querySelectorAll('[data-type]')) b.onclick = () => { typeFilter = b.dataset.type; draw(); };
   for (const b of app.querySelectorAll('[data-go]')) b.onclick = async e => { e.preventDefault(); msg = ''; const g = b.dataset.go;
     if (g === 'out') { saveAuth(null); me = null; view = 'list'; return draw(); }
-    if (g === 'list') { pick = null; view = 'list'; if (auth) { try { me = await call('me'); } catch (x) {} } return draw(); }
+    if (g === 'list') { pick = null; view = 'list'; gift = null; giftErr = ''; if (q.get('gift')) history.replaceState(null, '', `?s=${slug}`); try { info = await fetchInfo(); if (auth) me = await call('me'); } catch (x) {} return draw(); }
+    if (g === 'gift') { gift = null; giftErr = ''; }
     if (g === 'voucher' && !auth) { after = 'voucher'; view = 'signin'; return draw(); }
     view = g; draw(); scrollTo(0, 0); };
   for (const b of app.querySelectorAll('[data-buypack]')) b.onclick = async () => {
     if (!auth) { after = 'pack:' + b.dataset.buypack; view = 'signin'; draw(); return scrollTo(0, 0); }
-    b.disabled = true; try { const d = await call('buy_pack', { pack_id: b.dataset.buypack }); location.href = d.url; } catch (x) { b.disabled = false; alert_(x.message); } };
+    packPick = b.dataset.buypack; view = 'pack'; draw(); scrollTo(0, 0); };
   for (const x of app.querySelectorAll('[name=pay]')) x.onchange = () => { useCredit = x.value; vleft = null; draw(); };
   const vc = $('vcheck'); if (vc) vc.onclick = async () => { vcode = $('vcode').value.trim(); msg = ''; vleft = null;
     try { const d = await call('voucher', { code: vcode }); vleft = d.left_pence; } catch (x) { msg = x.message; } draw(); };
   for (const b of app.querySelectorAll('[data-book]')) b.onclick = () => { pick = b.dataset.book; msg = ''; useCredit = ''; vcode = ''; vleft = null; view = auth && me ? 'rider' : 'signin'; draw(); scrollTo(0, 0); };
   for (const b of app.querySelectorAll('[data-cancel]')) b.onclick = async () => {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to cancel'; return; }
-    b.disabled = true; try { const d = await call('cancel', { booking_id: b.dataset.cancel }); me = await call('me'); info = await (await fetch(`${SB}/rest/v1/rpc/public_school`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, from_day: today() }) })).json(); draw();
+    b.disabled = true; try { const d = await call('cancel', { booking_id: b.dataset.cancel }); me = await call('me'); info = await fetchInfo(); draw();
       alert_(d.refunded_pence ? `Cancelled. ${money(d.refunded_pence)} is on its way back to your card.` : 'Cancelled.'); } catch (x) { b.disabled = false; b.textContent = 'Cancel'; alert_(x.message); } };
   const f = $('f'), go = $('go'), next = $('next');
   if (next) next.onclick = () => { const c = app.querySelector('[name=rider]:checked'); if (!c) { msg = 'Pick who is riding'; return draw(); } riderId = c.value; const r = me.riders.find(x => x.id === riderId); msg = ''; view = info.school.waiver && !r.signed ? 'waiver' : 'confirm'; draw(); scrollTo(0, 0); };
+  if (view === 'pack' && go) go.onclick = async () => { go.disabled = true; msg = '';
+    try { const d = await call('buy_pack', { pack_id: packPick }); location.href = d.url; } catch (x) { msg = x.message; draw(); } };
   if (view === 'confirm' && go) go.onclick = async () => { go.disabled = true; msg = '';
+    const typed = ($('vcode')?.value || '').trim().toUpperCase();
+    if (typed && (vleft === null || typed !== vcode.toUpperCase())) {
+      vcode = typed; vleft = null;
+      try { const v = await call('voucher', { code: vcode }); vleft = v.left_pence; msg = 'Your voucher is on. Check the price, then press the button again.'; } catch (x) { msg = x.message; }
+      return draw();
+    }
+    if (!typed && vleft !== null) { vleft = null; vcode = ''; }
     try { const d = await call('book', { rider_id: riderId, lesson_id: pick, ...(useCredit.startsWith('pack:') ? { pack_id: useCredit.slice(5) } : vleft !== null && vcode ? { voucher: vcode } : {}) }); if (d.url) { location.href = d.url; return; } done = d; view = 'done'; me = await call('me'); draw(); }
     catch (x) { msg = x.message; draw(); } };
   if (f) f.onsubmit = async e => { e.preventDefault(); go.disabled = true; msg = '';
     try {
       if (view === 'signin') { email = $('email').value.trim().toLowerCase(); await call('code', { email }); view = 'code'; }
       else if (view === 'code') { const d = await call('verify', { email, code: $('code').value.trim() }); saveAuth({ token: d.token, email: d.email }); me = await call('me');
-        if (after?.startsWith('pack:')) { const p = after.slice(5); after = null; const x = await call('buy_pack', { pack_id: p }); location.href = x.url; return; }
+        if (after?.startsWith('pack:')) { packPick = after.slice(5); after = null; view = 'pack'; draw(); return scrollTo(0, 0); }
         view = after === 'voucher' ? 'voucher' : pick ? 'rider' : 'list'; after = null; }
+      else if (view === 'gift') { giftErr = ''; gift = await call('gift', { code: $('g_code').value }); }
       else if (view === 'voucher') { const d = await call('buy_voucher', { amount: $('v_amount').value, for_name: $('v_for').value, buyer_name: $('v_from').value, message: $('v_msg').value }); location.href = d.url; return; }
       else if (view === 'newrider') { const v = id => $(id).value;
         const d = await call('rider', { rider: { name: v('r_name'), born_on: v('r_born'), level: v('r_level'), weight_kg: v('r_weight'), height_cm: v('r_height'), phone: v('r_phone'), medical: v('r_medical'), emergency_name: v('r_ename'), emergency_phone: v('r_ephone'), guardian_name: v('r_guardian') } });
