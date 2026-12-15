@@ -17,20 +17,20 @@ footer{text-align:center;color:var(--sub);font-size:13px;margin-top:24px}footer 
 const SB = 'https://vxnnvyhhcaqoakbeuphp.supabase.co', KEY = 'sb_publishable_9LYdslVw5QgKA32vNkNM_Q_px7PQKG1';
 const t = new URLSearchParams(location.search).get('t') || '';
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const top = '<img src="https://livry.co.uk/img/mark.png" width="44" height="44" alt="Livry">';
+const mark = '<img src="https://livry.co.uk/img/mark.png" width="44" height="44" alt="Livry">';
 async function call(method) {
   const r = await fetch(`${SB}/functions/v1/unsubscribe?t=${encodeURIComponent(t)}`, { method, headers: { apikey: KEY } });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || 'That didn\'t work. Reply stop to any of our emails and we\'ll turn them off.');
   return d;
 }
-const done = y => { $('app').innerHTML = `${top}<h1>You're unsubscribed</h1><p class="note">You won't get any more setup emails or message reminders from Livry for ${esc(y)}.</p><p class="note">You'll still get emails you need to use Livry, like invoices, password resets and anything your yard sends you.</p>`; };
-const fail = e => { $('app').innerHTML = `${top}<h1>Something went wrong</h1><p class="err">${esc(e.message)}</p>`; };
+const done = y => { $('app').innerHTML = `${mark}<h1>You're unsubscribed</h1><p class="note">You won't get any more setup emails or message reminders from Livry for ${esc(y)}.</p><p class="note">You'll still get emails you need to use Livry, like invoices, password resets and anything your yard sends you.</p>`; };
+const fail = e => { $('app').innerHTML = `${mark}<h1>Something went wrong</h1><p class="err">${esc(e.message)}</p>`; };
 async function start() {
   try {
     const d = await call('GET');
     if (d.off) return done(d.yard);
-    $('app').innerHTML = `${top}<h1>Unsubscribe from Livry emails</h1><p class="note">Stop setup emails and message reminders from Livry for ${esc(d.yard)}.</p><button class="btn" id="go">Unsubscribe</button>`;
+    $('app').innerHTML = `${mark}<h1>Unsubscribe from Livry emails</h1><p class="note">Stop setup emails and message reminders from Livry for ${esc(d.yard)}.</p><button class="btn" id="go">Unsubscribe</button>`;
     $('go').onclick = async () => { $('go').disabled = true; try { done((await call('POST')).yard); } catch (e) { fail(e); } };
   } catch (e) { fail(e); }
 }
