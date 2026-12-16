@@ -207,7 +207,7 @@ function draw() {
   const pr = $('print'); if (pr) pr.onclick = () => print();
   for (const b of app.querySelectorAll('[data-type]')) b.onclick = () => { typeFilter = b.dataset.type; draw(); };
   for (const b of app.querySelectorAll('[data-go]')) b.onclick = async e => { e.preventDefault(); msg = ''; const g = b.dataset.go;
-    if (g === 'out') { saveAuth(null); me = null; view = 'list'; return draw(); }
+    if (g === 'out') { call('signout').catch(() => {}); saveAuth(null); me = null; view = 'list'; return draw(); }
     if (g === 'list') { pick = null; view = 'list'; gift = null; giftErr = ''; if (q.get('gift')) history.replaceState(null, '', `?s=${slug}`); try { info = await fetchInfo(); if (auth) me = await call('me'); } catch (x) {} return draw(); }
     if (g === 'gift') { gift = null; giftErr = ''; }
     if (g === 'voucher' && !auth) { after = 'voucher'; view = 'signin'; return draw(); }
