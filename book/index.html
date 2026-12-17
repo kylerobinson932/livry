@@ -97,7 +97,7 @@ async function confirmLink() {
 }
 if (q.get('confirm') && q.get('b')) confirmLink();
 else if (!/^[a-z0-9-]{4,40}$/.test(slug)) { info = null; draw(); } else (async () => {
-  if (q.get('paid') === 'cancelled' && /^[0-9a-f-]{36}$/.test(q.get('b') || '')) { try { await arenaCall({ drop: q.get('b') }); } catch (e) {} }
+  if (q.get('paid') === 'cancelled' && /^[0-9a-f-]{36}$/.test(q.get('b') || '')) { try { await arenaCall({ drop: q.get('b'), k: q.get('k') || '' }); } catch (e) {} }
   if (/^[0-9a-f-]{36}$/.test(q.get('paid') || '')) checkPaid(q.get('paid'), 0);
   return load();
 })().catch(() => { $('app').innerHTML = '<p class="err">The booking page couldn\'t load. Check your connection and try again.</p>'; });
