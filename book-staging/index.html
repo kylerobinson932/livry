@@ -71,8 +71,8 @@ function draw() {
       <label for="email">Email</label><input class="in" id="email" type="email" autocomplete="email" required maxlength="120">
       <label for="phone">Phone</label><input class="in" id="phone" type="tel" autocomplete="tel" maxlength="30">
       <label for="notes">Anything the yard should know</label><input class="in" id="notes" maxlength="200" placeholder="Jumping, a lesson, bringing a young horse">
-      <p class="note">${a.price_pence ? 'You\'ll pay by card on the next page, straight to the yard.' : ''} Your details go to the yard only, so they know who is booked in.</p>
-      ${a.rules ? `<p class="note"><b>Arena rules:</b> ${esc(a.rules)}</p>` : ''}<p class="err" id="msg"></p><button class="btn" id="go">${a.price_pence ? 'Book and pay' : 'Book it'}</button></form>` : '<p class="note">Pick a free time to book.</p>'}`;
+      <p class="note">${a.price_pence ? ((a.by_card ?? true) ? 'You\'ll pay by card on the next page, straight to the yard.' : 'We\'ll email you a link to confirm. You pay the yard when you arrive.') : ''} Your details go to the yard only, so they know who is booked in.</p>
+      ${a.rules ? `<p class="note"><b>Arena rules:</b> ${esc(a.rules)}</p>` : ''}<p class="err" id="msg"></p><button class="btn" id="go">${a.price_pence && (a.by_card ?? true) ? 'Book and pay' : 'Book it'}</button></form>` : '<p class="note">Pick a free time to book.</p>'}`;
   $('day').onchange = e => { day = e.target.value || today(); load(); };
   $('prev').onclick = () => { day = addDays(day, -1); load(); }; $('next').onclick = () => { day = addDays(day, 1); load(); };
   for (const b of document.querySelectorAll('.slot:not([disabled])')) b.onclick = () => { pick = b.dataset.s; draw(); $('f')?.scrollIntoView({ behavior: 'smooth' }); };
