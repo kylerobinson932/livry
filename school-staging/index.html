@@ -25,7 +25,7 @@ const SB = 'https://vxnnvyhhcaqoakbeuphp.supabase.co', KEY = 'sb_publishable_9LY
 const q = new URLSearchParams(location.search), slug = (q.get('s') || '').toLowerCase(), STORE = 'livry-school-' + slug;
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0'), today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-const money = p => `£${(p / 100).toFixed(2)}`, longDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', ...(String(d).slice(0, 4) !== String(new Date().getFullYear()) ? { year: 'numeric' } : {}) });
+const money = p => `£${(p / 100).toFixed(2)}`, longDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', ...(String(d).slice(0, 4) !== String(new Date().getFullYear()) ? { year: 'numeric' } : {}) }).replace(',', '');
 const LEVELS = { beginner: 'Beginner', novice: 'Novice', intermediate: 'Intermediate', advanced: 'Advanced' };
 let note = '', confirmState = '', gift = null, giftErr = '', packPick = null, info = null, auth = null, me = null, view = q.get('gift') ? 'gift' : 'list', pick = null, riderId = null, typeFilter = '', email = '', msg = '', after = null, useCredit = '', vcode = '', vleft = null;
 const KINDS = { private: 'private lessons', shared: 'shared lessons', group: 'group lessons', hack: 'hacks' };
