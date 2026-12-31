@@ -192,7 +192,7 @@ function newRiderView() {
 }
 function waiverView() {
   const r = me.riders.find(x => x.id === riderId), minor = age(r.born_on) < 18;
-  return head() + `<form class="card" id="f"><h2 style="margin-top:0">Waiver for ${esc(r.name)}</h2><p class="note">The school asks every rider to agree to this before their first lesson.</p>
+  return head() + `<form class="card" id="f"><h2 style="margin-top:0">Waiver for ${esc(r.name)}</h2><p class="note">${r.again ? `The school has changed its waiver, so ${esc(r.name)} needs to sign the new one.` : 'The school asks every rider to agree to this before their first lesson.'}</p>
     <div class="waiver">${esc(me.waiver)}</div>
     <label class="tick"><input type="checkbox" id="agree"> <span>I have read this and agree${minor ? ` on behalf of ${esc(r.name)}, as their parent or guardian` : ''}.</span></label>
     <label for="signed">${minor ? 'Your full name, as parent or guardian' : 'Your full name'}</label><input class="in" id="signed" required maxlength="80" autocomplete="name">
@@ -264,7 +264,7 @@ function draw() {
       else if (view === 'newrider') { const v = id => $(id).value;
         const d = await call('rider', { rider: { ...(editId ? { id: editId } : {}), name: v('r_name'), born_on: v('r_born'), level: v('r_level'), weight_kg: v('r_weight'), height_cm: v('r_height'), phone: v('r_phone'), medical: v('r_medical'), emergency_name: v('r_ename'), emergency_phone: v('r_ephone'), guardian_name: v('r_guardian') } });
         me = await call('me'); riderId = d.id; editId = null; view = pick ? 'rider' : 'list'; }
-      else if (view === 'waiver') { await call('sign', { rider_id: riderId, signed_name: $('signed').value, agree: $('agree').checked }); me = await call('me'); view = 'confirm'; }
+      else if (view === 'waiver') { const read = me.waiver; try { await call('sign', { rider_id: riderId, signed_name: $('signed').value, agree: $('agree').checked, waiver: read }); } catch (x) { me = await call('me').catch(() => me); if (me?.waiver === read) throw x; msg = x.message; draw(); return scrollTo(0, 0); } me = await call('me'); view = 'confirm'; }
     } catch (x) { const er = f.querySelector('.err'); if (er) er.textContent = x.message; go.disabled = false; return; }
     draw(); scrollTo(0, 0); };
 }
